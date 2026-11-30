@@ -1,15 +1,8 @@
 <script setup lang="ts">
-import OpeningHours from '~/components/Fields/OpeningHours.vue'
-import { PropertyTranslationsContextEnum } from '~/stores/site'
-
-const props = withDefaults(defineProps<{
+const props = defineProps<{
   start?: string
   end?: string
-  openingHours?: string
-  context?: PropertyTranslationsContextEnum
-}>(), {
-  context: PropertyTranslationsContextEnum.Default,
-})
+}>()
 
 const { t, d } = useI18n()
 </script>
@@ -17,7 +10,7 @@ const { t, d } = useI18n()
 <template>
   <div>
     <slot />
-    <span v-if="!props.openingHours">
+    <span>
       <template v-if="props.start && props.end && props.start === props.end">
         {{
           t('dateRange.on', {
@@ -40,11 +33,5 @@ const { t, d } = useI18n()
         {{ t('dateRange.to', { to: d(new Date(props.end)) }) }}
       </template>
     </span>
-    <OpeningHours
-      v-if="props.openingHours && props.context !== PropertyTranslationsContextEnum.List"
-      :opening-hours="props.openingHours"
-      :context="props.context"
-      render-key="osm:opening_hours@event"
-    />
   </div>
 </template>
