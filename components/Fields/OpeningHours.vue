@@ -221,8 +221,13 @@ function OpeningHoursFactory(): OpeningHours | undefined {
     <template v-if="variable && !isCompact && !isEventRender">
       <p>{{ t('openingHours.variableWeek') }}</p>
     </template>
-    <template v-if="isCompact && comment && !isEventRender">
-      <p>{{ comment }}</p>
+    <template v-if="isCompact && !isEventRender">
+      <p v-if="comment">
+        {{ comment }}
+      </p>
+      <template v-else-if="!nextChange && pretty && pretty[0][1].length === 1">
+        {{ pretty[0][1][0] }}
+      </template>
     </template>
   </div>
 </template>
