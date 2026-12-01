@@ -112,6 +112,18 @@ it('osm:opening_hours@event — hides comment in Card context', () => {
   expect(wrapper.querySelector('p')).toBeFalsy()
 })
 
+it('24/7 in Card context renders the pretty value', () => {
+  const wrapper = factory({
+    openingHours: '24/7',
+    context: PropertyTranslationsContextEnum.Card,
+  })
+  // "24/7" has no next change, so compact mode should fall through to pretty
+  expect(wrapper.textContent?.trim()).toBeTruthy()
+  // No comment paragraph — pretty text rendered inline
+  const p = wrapper.querySelector('p')
+  expect(p).toBeFalsy()
+})
+
 it('pretty', () => {
   let wrapper
   wrapper = factory({
