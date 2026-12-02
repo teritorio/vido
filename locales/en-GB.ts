@@ -207,6 +207,9 @@ export default defineI18nLocale(() => {
         'driving-car': 'By car',
         'foot-walking': 'On foot',
       },
+      error: {
+        unavailable: 'The travel time service is temporarily unavailable. Please try again later.',
+      },
     },
     menuNavbar: {
       label: 'Main menu',
