@@ -4,6 +4,7 @@ import type { MultiLineString, MultiPoint, MultiPolygon, Polygon } from 'geojson
 import type {
   ExpressionSpecification,
   FitBoundsOptions,
+  GeoJSONFeature,
   LayerSpecification,
   LngLatBounds,
   LngLatLike,
@@ -205,6 +206,18 @@ function initPoiLayer(features: PoiUnion[], clusterPropertiesValues: string[], c
   teritorioCluster.value = new TeritorioCluster(POI_LAYER, POI_SOURCE, {
     clusterRender,
     fitBoundsOptions: fitBoundsOptions(),
+    getFeatureId: (feature: GeoJSONFeature) => {
+      let metadata = feature.properties?.metadata
+      if (typeof metadata === 'string') {
+        try {
+          metadata = JSON.parse(metadata)
+        }
+        catch {
+          metadata = undefined
+        }
+      }
+      return (metadata?.id ?? feature.properties?.id ?? feature.id)?.toString()
+    },
     // @ts-expect-error: MapGeoJSONFeature type mismatch
     initialFeature: selectedFeature.value ? selectedFeature.value : undefined,
     markerRender,
