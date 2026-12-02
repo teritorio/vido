@@ -73,6 +73,29 @@ it('isDateRangeMatch — multiple occurrences, none within range', () => {
   )).toBeFalsy()
 })
 
+it('isDateRangeMatch — opening_hours:event only (no opening_hours) occurrence within filter range', () => {
+  const { isDateRangeMatch } = useDateRangeFilter()
+  // POI has only opening_hours:event, no opening_hours
+  const props = makeProps({ openingHours: undefined })
+  props['opening_hours:event'] = 'Sep 05 00:00-24:00'
+  delete props.opening_hours
+  expect(isDateRangeMatch(
+    makeFilter('2024-09-01', '2024-09-10'),
+    props,
+  )).toBeTruthy()
+})
+
+it('isDateRangeMatch — opening_hours:event only (no opening_hours) occurrence outside filter range', () => {
+  const { isDateRangeMatch } = useDateRangeFilter()
+  const props = makeProps({ openingHours: undefined })
+  props['opening_hours:event'] = 'Sep 05 00:00-24:00'
+  delete props.opening_hours
+  expect(isDateRangeMatch(
+    makeFilter('2024-09-10', '2024-09-20'),
+    props,
+  )).toBeFalsy()
+})
+
 it('isDateRangeMatch — fallback: start_date/end_date overlap', () => {
   const { isDateRangeMatch } = useDateRangeFilter()
   // Event spans Sep 01–Sep 30, filter Sep 15–Sep 20 → overlap
