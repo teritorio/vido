@@ -20,7 +20,11 @@ export function useDateRangeFilter() {
     : null
 
   function isDateRangeMatch(filter: FilterValueDate, properties: Poi['properties']): boolean {
-    const openingHoursStr = typeof properties.opening_hours === 'string' ? properties.opening_hours : undefined
+    const openingHoursStr = typeof properties.opening_hours === 'string'
+      ? properties.opening_hours
+      : typeof properties['opening_hours:event'] === 'string'
+        ? properties['opening_hours:event']
+        : undefined
 
     if (openingHoursStr && nominatim) {
       try {
