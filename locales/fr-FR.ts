@@ -208,6 +208,9 @@ export default defineI18nLocale(() => {
         'driving-car': 'En voiture',
         'foot-walking': 'À pied',
       },
+      error: {
+        unavailable: 'Le service de temps de trajet est temporairement indisponible. Veuillez réessayer plus tard.',
+      },
     },
     menuNavbar: {
       label: 'Menu principal',

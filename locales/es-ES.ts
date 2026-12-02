@@ -207,6 +207,9 @@ export default defineI18nLocale(() => {
         'driving-car': 'En coche',
         'foot-walking': 'A pie',
       },
+      error: {
+        unavailable: 'El servicio de tiempo de viaje no está disponible temporalmente. Por favor, inténtelo de nuevo más tarde.',
+      },
     },
     menuNavbar: {
       label: 'Menú principal',

@@ -155,7 +155,7 @@ export default function useIsochrone() {
 
     const { data, error } = await useAsyncData<ORSData>(
       uniqueID,
-      () => $fetch(`https://api.openrouteservice.org/v2/isochrones/${profile}`, {
+      () => $fetch(`https://api.heigit.org/openrouteservice/v2/isochrones/${profile}`, {
         method: 'POST',
         headers: {
           'Accept': 'application/json, application/geo+json, application/gpx+xml, img/png; charset=utf-8',
@@ -173,7 +173,7 @@ export default function useIsochrone() {
     )
 
     if (error.value)
-      throw createFetchError(error.value, true)
+      throw new Error(t('isochrone.error.unavailable'))
 
     if (data.value) {
       isochroneCurrentFeature.value = feature
