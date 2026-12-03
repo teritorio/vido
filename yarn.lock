@@ -4838,15 +4838,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@teritorio/maplibre-gl-teritorio-cluster@npm:^0.1.4":
-  version: 0.1.4
-  resolution: "@teritorio/maplibre-gl-teritorio-cluster@npm:0.1.4"
+"@teritorio/maplibre-gl-teritorio-cluster@npm:^0.2.0":
+  version: 0.2.0
+  resolution: "@teritorio/maplibre-gl-teritorio-cluster@npm:0.2.0"
   dependencies:
-    "@turf/bbox": "npm:^7.1.0"
-    "@turf/helpers": "npm:^7.1.0"
+    "@turf/bbox": "npm:^7.4.0"
+    "@turf/helpers": "npm:^7.4.0"
   peerDependencies:
-    maplibre-gl: ^5.4.0
-  checksum: 10c0/dfa0978948d99d03828bbd0eea698b43e67db0f8996af5f3bfe3d15d861bcffd7001712f0ec902872ee6391a51f232b0b42dd657f23a95330ce1ef96bf958a71
+    maplibre-gl: ^5.4.0 || ^6.0.0
+  checksum: 10c0/488172f61cee50df847e87bda751f3ff7bbba0b6eb8db403b2482577cf1b03f273cd932460cce3a4d7aa5eabe18ad654f0174e95375728b651198f1dbe30dcfb
   languageName: node
   linkType: hard
 
@@ -4887,7 +4887,7 @@ __metadata:
     "@tailwindcss/typography": "npm:^0.5.9"
     "@teritorio/font-teritorio": "npm:^2.5.0"
     "@teritorio/map": "npm:^0.12.7"
-    "@teritorio/maplibre-gl-teritorio-cluster": "npm:^0.1.4"
+    "@teritorio/maplibre-gl-teritorio-cluster": "npm:^0.2.0"
     "@teritorio/openmaptiles-gl-language": "npm:^1.5.4"
     "@turf/bbox": "npm:^7.5.1"
     "@turf/boolean-intersects": "npm:^6.5.0"
@@ -4996,19 +4996,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@turf/bbox@npm:^7.1.0":
-  version: 7.1.0
-  resolution: "@turf/bbox@npm:7.1.0"
-  dependencies:
-    "@turf/helpers": "npm:^7.1.0"
-    "@turf/meta": "npm:^7.1.0"
-    "@types/geojson": "npm:^7946.0.10"
-    tslib: "npm:^2.6.2"
-  checksum: 10c0/901ed437ad1241b1c7cf76ee3f1dd998b32a59647074216d076a62080281693cc3f1d66d1dedd02fd5617ea57434ec059843bcc275d20f667019f3e1f378b05d
-  languageName: node
-  linkType: hard
-
-"@turf/bbox@npm:^7.5.1":
+"@turf/bbox@npm:^7.4.0, @turf/bbox@npm:^7.5.1":
   version: 7.5.1
   resolution: "@turf/bbox@npm:7.5.1"
   dependencies:
@@ -5084,7 +5072,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@turf/helpers@npm:7.5.1":
+"@turf/helpers@npm:7.5.1, @turf/helpers@npm:^7.4.0":
   version: 7.5.1
   resolution: "@turf/helpers@npm:7.5.1"
   dependencies:
@@ -5188,16 +5176,6 @@ __metadata:
     "@types/geojson": "npm:^7946.0.10"
     tslib: "npm:^2.8.1"
   checksum: 10c0/0c5955c2215ea4d20a465b61a67b9745f55ef184b23ee9f3cba2d5475081dfc87d5f01e7da3d8cdd41fa90cdf8c5f3ec62f0ceadfe5c5617b38b2bd80cd420bf
-  languageName: node
-  linkType: hard
-
-"@turf/meta@npm:^7.1.0":
-  version: 7.1.0
-  resolution: "@turf/meta@npm:7.1.0"
-  dependencies:
-    "@turf/helpers": "npm:^7.1.0"
-    "@types/geojson": "npm:^7946.0.10"
-  checksum: 10c0/c7aa77ddb28ef5068b031c1b422d2d5dc1df51975f727be42e2d8d500a026a2e667242d6aa06453f757cbd5ead2db0ba6b9a5d2fcf5ab496574cd4c0ae4fe325
   languageName: node
   linkType: hard
 

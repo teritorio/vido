@@ -36,7 +36,7 @@
     "@sentry/nuxt": "^10",
     "@tailwindcss/typography": "^0.5.9",
     "@teritorio/map": "^0.12.7",
-    "@teritorio/maplibre-gl-teritorio-cluster": "^0.1.4",
+    "@teritorio/maplibre-gl-teritorio-cluster": "^0.2.0",
     "@teritorio/openmaptiles-gl-language": "^1.5.4",
     "@turf/bbox": "^7.5.1",
     "@turf/boolean-intersects": "^6.5.0",
