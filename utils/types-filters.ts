@@ -48,6 +48,15 @@ export type FilterValue =
   | FilterValueNumberRange
 export type FilterValues = FilterValue[]
 
+/**
+ * Determines if a filter has been actively set by the user (i.e., differs from its default state).
+ *
+ * This is the SINGLE SOURCE OF TRUTH for "is this filter active?".
+ * Any serialization logic MUST return null/empty when isSet() returns false,
+ * even if the raw filter values are non-null.
+ *
+ * @returns true if the filter should be considered "active" for filtering/serialization purposes
+ */
 export function isSet(filter: FilterValue): boolean {
   switch (filter.type) {
     case 'boolean':

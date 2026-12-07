@@ -81,6 +81,9 @@ function serializeFilterValue(filter: FilterValue): string | null {
     }
     case 'number_range': {
       const f = filter as FilterValueNumberRange
+      // Additional guard: if both bounds are null, return null to prevent empty segments
+      if (f.filterValueMin === null && f.filterValueMax === null)
+        return null
       const min = f.filterValueMin ?? ''
       const max = f.filterValueMax ?? ''
       return `${propPath}${PART_SEPARATOR}${min}${VALUE_SEPARATOR}${max}`
