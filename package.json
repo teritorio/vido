@@ -8,6 +8,7 @@
     "node": ">=24.0.0"
   },
   "scripts": {
+    "typecheck": "NODE_OPTIONS=--max-old-space-size=4096 nuxi typecheck .",
     "prepare": "simple-git-hooks && nuxi prepare",
     "build-fixture": "ruby poi_explode.rb cypress/fixtures/teritorio/references/pois.geojson",
     "dev": "nuxi dev",
@@ -132,7 +133,7 @@
   },
   "lint-staged": {
     "*.{css,scss,vue}": "stylelint",
-    "*": "yarn nuxi typecheck .",
+    "*": "yarn typecheck",
     "*.{vue,ts,js}": "yarn lint:js:fix"
   }
 }
