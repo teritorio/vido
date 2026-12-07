@@ -5,6 +5,7 @@ import type { GeoJSONFeature } from 'maplibre-gl'
 import type { ApiPoi } from '~/types/api/poi'
 import type { ApiPoiDepsCollection, ApiPoiUnion } from '~/types/api/poi-deps'
 import { usePoiDeps } from '~/composables/usePoiDeps'
+import { useUrlFilters } from '~/composables/useUrlFilters'
 import Home from '~/components/Home/Home.vue'
 import { type SiteInfosTheme, headerFromSettings } from '~/lib/apiSettings'
 import { useSiteStore } from '~/stores/site'
@@ -14,6 +15,7 @@ import { regexForCategoryIds } from '~/composables/useIdsResolver'
 import type { PoiUnion } from '~/types/local/poi-deps'
 
 const { settings, theme } = storeToRefs(useSiteStore())
+const { hasActiveFilters, restoreFromUrl, getCanonicalUrl, watchFilters } = useUrlFilters()
 const apiEndpoint = useState('api-endpoint')
 
 const route = useRoute()
@@ -128,7 +130,25 @@ const { data, error, status } = await useAsyncData('features', async () => {
 if (error.value)
   throw createFetchError(error.value, true)
 
-const requestOrigin = useRequestURL().origin
+const requestUrl = useRequestURL()
+const requestOrigin = requestUrl.origin
+
+// SEO: noindex when filters are active, canonical URL strips ephemeral params
+useHead(() => {
+  const meta: { name: string, content: string }[] = []
+  const link: { rel: string, href: string }[] = []
+
+  // Add noindex when filters are active
+  if (hasActiveFilters.value) {
+    meta.push({ name: 'robots', content: 'noindex,follow' })
+  }
+
+  // Always add canonical URL (stripping filter-related params)
+  const canonicalUrl = getCanonicalUrl(requestUrl.href)
+  link.push({ rel: 'canonical', href: canonicalUrl })
+
+  return { meta, link }
+})
 
 useHead(() => {
   if (!settings.value || !theme.value || !isSingleCategory.value || !singleCategory.value || !namedCategoryFeatures.value.length)
@@ -198,6 +218,13 @@ function transformApiPoiDepsCollection(data?: ApiPoiDepsCollection): PoiUnion[] 
 
 onBeforeMount(() => {
   $trackingInit()
+})
+
+onMounted(() => {
+  // Restore filter state from URL after menu is loaded
+  restoreFromUrl()
+  // Start watching filter changes to sync to URL
+  watchFilters()
 })
 </script>
 
