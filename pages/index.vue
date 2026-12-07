@@ -139,7 +139,8 @@ useHead(() => {
   const link: { rel: string, href: string }[] = []
 
   // Add noindex when filters are active
-  if (hasActiveFilters.value) {
+  // Check route.query.f for SSR (available before hydration) AND hasActiveFilters for CSR
+  if (route.query.f || hasActiveFilters.value) {
     meta.push({ name: 'robots', content: 'noindex,follow' })
   }
 
