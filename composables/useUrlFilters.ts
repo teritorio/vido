@@ -8,7 +8,7 @@ import type {
   FilterValueNumberRange,
   FilterValues,
 } from '~/utils/types-filters'
-import { isSet } from '~/utils/types-filters'
+import { filterValueFactory, isSet } from '~/utils/types-filters'
 
 /**
  * URL filter serialization format:
@@ -239,6 +239,7 @@ export function useUrlFilters() {
   const menuStore = useMenuStore()
   const { filters, globalFilters, menuItems } = storeToRefs(menuStore)
   const route = useRoute()
+  const router = useRouter()
 
   const hasActiveFilters = computed(() => {
     // Check category filters
@@ -257,21 +258,50 @@ export function useUrlFilters() {
   })
 
   /**
-   * Sync current filter state to URL query params using replaceState (no history entry)
+   * Sync current filter state to URL query params using router.replace (no history entry).
+   * Guards against spurious calls when the serialized state matches the current URL param.
    */
   function syncToUrl() {
     const serialized = serializeFilters(filters.value, globalFilters.value)
+    const currentF = (route.query[PARAM_KEY] as string | undefined) ?? ''
 
-    const url = new URL(window.location.href)
+    // Skip if nothing changed — prevents infinite loop with the route watcher
+    if (serialized === currentF)
+      return
+
+    const newQuery = { ...route.query }
     if (serialized) {
-      url.searchParams.set(PARAM_KEY, serialized)
+      newQuery[PARAM_KEY] = serialized
     }
     else {
-      url.searchParams.delete(PARAM_KEY)
+      delete newQuery[PARAM_KEY]
     }
 
-    // Use replaceState to avoid adding history entries
-    window.history.replaceState(window.history.state, '', url.toString())
+    router.replace({ query: newQuery })
+  }
+
+  /**
+   * Reset all active filters to their default (unset) state.
+   * Used when navigating back to a URL without the `f` param.
+   */
+  function resetAllFilters() {
+    for (const catIdStr in filters.value) {
+      const catId = Number(catIdStr)
+      const categoryFilters = filters.value[catId]
+      if (!categoryFilters)
+        continue
+      const reset = categoryFilters.map(f => filterValueFactory(f.def))
+      menuStore.applyFilters({ categoryId: catId, filterValues: reset })
+    }
+
+    for (const groupIdStr in globalFilters.value) {
+      const groupId = Number(groupIdStr)
+      const groupFilters = globalFilters.value[groupId]
+      if (!groupFilters)
+        continue
+      const reset = groupFilters.map(f => filterValueFactory(f.def))
+      menuStore.applyGlobalFilters({ groupId, filterValues: reset })
+    }
   }
 
   /**
@@ -377,16 +407,28 @@ export function useUrlFilters() {
   }
 
   /**
-   * Watch filter changes and sync to URL
+   * Watch filter changes and sync to URL.
+   * Also watches route.query.f to handle browser Back/Forward navigation:
+   * - param present → restore filters from URL
+   * - param absent  → reset all filters to default
    */
   function watchFilters() {
-    // Watch both filters and globalFilters for changes
     watch(
       [filters, globalFilters],
-      () => {
-        syncToUrl()
-      },
+      () => { syncToUrl() },
       { deep: true },
+    )
+
+    watch(
+      () => route.query[PARAM_KEY],
+      (newF) => {
+        if (newF) {
+          restoreFromUrl()
+        }
+        else {
+          resetAllFilters()
+        }
+      },
     )
   }
 
