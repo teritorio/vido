@@ -9,10 +9,12 @@ import { useSiteStore } from '~/stores/site'
 import { mapStore as useMapStore } from '~/stores/map'
 import { menuStore as useMenuStore } from '~/stores/menu'
 import { regexForCategoryIds } from '~/composables/useIdsResolver'
+import { useUrlFilters } from '~/composables/useUrlFilters'
 import type { ApiPoiDepsCollection, ApiPoiUnion } from '~/types/api/poi-deps'
 import type { PoiUnion } from '~/types/local/poi-deps'
 
 const siteStore = useSiteStore()
+const { restoreFromUrl, watchFilters } = useUrlFilters()
 const { settings, theme } = storeToRefs(siteStore)
 const apiEndpoint = useState('api-endpoint')
 
@@ -101,6 +103,13 @@ if (settings.value && theme.value) {
   ))
 }
 
+// SEO: embedded pages should never be indexed
+useHead({
+  meta: [
+    { name: 'robots', content: 'noindex,nofollow' },
+  ],
+})
+
 const { data, error, status } = await useAsyncData('features', async () => {
   await menuStore.fetchFeatures({
     apiEndpoint: apiEndpoint.value as string,
@@ -164,6 +173,13 @@ function transformApiPoiDepsCollection(data?: ApiPoiDepsCollection): PoiUnion[] 
 
 onBeforeMount(() => {
   $trackingInit()
+})
+
+onMounted(() => {
+  // Restore filter state from URL after menu is loaded
+  restoreFromUrl()
+  // Start watching filter changes to sync to URL
+  watchFilters()
 })
 </script>
 
