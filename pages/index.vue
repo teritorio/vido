@@ -6,12 +6,12 @@ import type { ApiPoi } from '~/types/api/poi'
 import type { ApiPoiDepsCollection, ApiPoiUnion } from '~/types/api/poi-deps'
 import { usePoiDeps } from '~/composables/usePoiDeps'
 import { useUrlFilters } from '~/composables/useUrlFilters'
+import { useCategoryRoute } from '~/composables/useCategoryRoute'
 import Home from '~/components/Home/Home.vue'
 import { type SiteInfosTheme, headerFromSettings } from '~/lib/apiSettings'
 import { useSiteStore } from '~/stores/site'
 import { menuStore as useMenuStore } from '~/stores/menu'
 import { mapStore as useMapStore } from '~/stores/map'
-import { regexForCategoryIds } from '~/composables/useIdsResolver'
 import type { PoiUnion } from '~/types/local/poi-deps'
 
 const { settings, theme } = storeToRefs(useSiteStore())
@@ -24,12 +24,13 @@ const { $trackingInit } = useNuxtApp()
 const menuStore = useMenuStore()
 const poiDepsCompo = usePoiDeps()
 const { teritorioCluster } = storeToRefs(mapStore)
-const { allFeatures, apiMenuCategory, selectedCategoryIds, selectedCategories } = storeToRefs(menuStore)
+const { allFeatures, selectedCategoryIds, selectedCategories } = storeToRefs(menuStore)
 
 const mainPoi = ref<ApiPoi>()
 const boundaryGeojson = ref<Polygon | MultiPolygon>()
-const poiId = ref<string>()
 const categoryIds = ref<number[]>([])
+
+const { poiId, parseCategoryIdsFromRoute } = useCategoryRoute('index-p1')
 
 const { boundary } = route.query
 if (boundary && typeof boundary === 'string' && settings.value?.polygons_extra) {
@@ -52,40 +53,8 @@ if (boundary && typeof boundary === 'string' && settings.value?.polygons_extra) 
   }
 }
 
-// Get category IDs from URL
-if (route.params.p1) {
-  const match = route.params.p1.toString().match(regexForCategoryIds)
-
-  if (!match || (route.path.endsWith('/') && match.groups && (match.groups.cartocode || match.groups.reference || match.groups.osm)))
-    throw createError({ statusCode: 400, message: `No match for category ID: ${route.params.p1}` })
-
-  const catString = match.input?.split(',').map(id => Number.parseInt(id))
-
-  if (catString)
-    categoryIds.value = catString
-}
-
-// Get POI ID from URL
-if (categoryIds.value.length === 1 && route.name === 'index-p1' && !route.path.endsWith('/')) {
-  poiId.value = route.params.p1?.toString()
-  categoryIds.value = []
-}
-
-if (route.params.poiId) {
-  poiId.value = route.params.poiId.toString()
-}
-
-if (!categoryIds.value.length) {
-  categoryIds.value = []
-
-  if (apiMenuCategory.value) {
-    apiMenuCategory.value.forEach((category) => {
-      if (category.selected_by_default)
-        categoryIds.value.push(category.id)
-    })
-  }
-}
-
+// Initial parse on SSR/first load
+categoryIds.value = parseCategoryIdsFromRoute()
 menuStore.setSelectedCategoryIds(categoryIds.value)
 
 const isSingleCategory = computed(() => categoryIds.value.length === 1)
@@ -105,7 +74,7 @@ if (settings.value && theme.value) {
   ))
 }
 
-const { data, error, status } = await useAsyncData('features', async () => {
+const { data, error, status, refresh } = await useAsyncData('features', async () => {
   await menuStore.fetchFeatures({
     apiEndpoint: apiEndpoint.value as string,
     categoryIds: categoryIds.value || [],
@@ -226,6 +195,46 @@ onMounted(() => {
   restoreFromUrl()
   // Start watching filter changes to sync to URL
   watchFilters()
+
+  // Watch for route param changes (Back/Forward navigation)
+  // Re-parse category IDs and update store when p1 changes
+  watch(
+    () => route.params.p1,
+    (newP1, oldP1) => {
+      // Skip if the param hasn't actually changed (e.g., initial mount)
+      if (newP1 === oldP1)
+        return
+
+      let newCategoryIds: number[]
+      try {
+        newCategoryIds = parseCategoryIdsFromRoute()
+      }
+      catch (e) {
+        showError(e as Parameters<typeof showError>[0])
+        return
+      }
+
+      const hasChanged = JSON.stringify(newCategoryIds) !== JSON.stringify(categoryIds.value)
+
+      if (hasChanged) {
+        categoryIds.value = newCategoryIds
+        menuStore.setSelectedCategoryIds(newCategoryIds)
+
+        // Re-fetch features if we have new category IDs to load
+        if (newCategoryIds.length) {
+          menuStore.fetchFeatures({
+            apiEndpoint: apiEndpoint.value as string,
+            categoryIds: newCategoryIds,
+            clipingPolygonSlug: route.query.clipingPolygonSlug?.toString(),
+          })
+        }
+
+        // Refresh useAsyncData if there's a POI to load
+        if (poiId.value)
+          refresh()
+      }
+    },
+  )
 })
 </script>
 
