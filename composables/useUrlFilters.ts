@@ -352,16 +352,23 @@ export function useUrlFilters() {
     // Apply category filter updates
     for (const catIdStr in categoryUpdates) {
       const catId = Number(catIdStr)
-      const categoryFilters = filters.value[catId]
-      if (!categoryFilters)
+      const currentFilters = filters.value[catId]
+      if (!currentFilters)
         continue // Unknown category, silently ignore
 
       const updates = categoryUpdates[catId]
+
+      // Create fresh filter objects from their definitions — do NOT mutate in-place.
+      // applyFilters uses deepEqual(copy(current), incoming) to decide whether to
+      // replace filters.value and recompute feature visibility. If we mutate the
+      // existing objects before calling applyFilters, copy() captures the mutation
+      // and deepEqual returns true → no-op. Fresh objects start from the default
+      // state so the comparison reliably detects changes.
+      const freshFilters = currentFilters.map(f => filterValueFactory(f.def))
       let hasChanges = false
 
       for (const update of updates) {
-        // Find the filter by property path
-        const filter = categoryFilters.find(f => f.def.property.join('.') === update.propPath)
+        const filter = freshFilters.find(f => f.def.property.join('.') === update.propPath)
         if (!filter)
           continue // Unknown filter property, silently ignore
 
@@ -372,7 +379,7 @@ export function useUrlFilters() {
       if (hasChanges) {
         menuStore.applyFilters({
           categoryId: catId,
-          filterValues: categoryFilters,
+          filterValues: freshFilters,
         })
       }
     }
@@ -380,16 +387,18 @@ export function useUrlFilters() {
     // Apply global filter updates
     for (const groupIdStr in globalUpdates) {
       const groupId = Number(groupIdStr)
-      const groupFilters = globalFilters.value[groupId]
-      if (!groupFilters)
+      const currentGroupFilters = globalFilters.value[groupId]
+      if (!currentGroupFilters)
         continue // Unknown group, silently ignore
 
       const updates = globalUpdates[groupId]
+
+      // Same rationale as above — fresh objects to avoid deepEqual no-op
+      const freshFilters = currentGroupFilters.map(f => filterValueFactory(f.def))
       let hasChanges = false
 
       for (const update of updates) {
-        // Find the filter by property path
-        const filter = groupFilters.find(f => f.def.property.join('.') === update.propPath)
+        const filter = freshFilters.find(f => f.def.property.join('.') === update.propPath)
         if (!filter)
           continue // Unknown filter property, silently ignore
 
@@ -400,7 +409,7 @@ export function useUrlFilters() {
       if (hasChanges) {
         menuStore.applyGlobalFilters({
           groupId,
-          filterValues: groupFilters,
+          filterValues: freshFilters,
         })
       }
     }
