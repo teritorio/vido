@@ -283,12 +283,16 @@ export function useUrlFilters() {
 
     // Push only when adding filters for the first time so Back returns to the
     // unfiltered page. All subsequent changes (modify / reset) use replace.
+    // Always pass path: route.path explicitly — without it Vue Router regenerates
+    // the path from the route definition and may drop the trailing slash, turning
+    // /12100/ into /12100 which Nuxt then interprets as a POI ID instead of a
+    // category ID.
     const wasFiltered = !!currentF
     if (!wasFiltered && serialized) {
-      router.push({ query: newQuery })
+      router.push({ path: route.path, query: newQuery })
     }
     else {
-      router.replace({ query: newQuery })
+      router.replace({ path: route.path, query: newQuery })
     }
   }
 
