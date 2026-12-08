@@ -6,12 +6,12 @@ import type { ApiPoi } from '~/types/api/poi'
 import type { ApiPoiDepsCollection, ApiPoiUnion } from '~/types/api/poi-deps'
 import { usePoiDeps } from '~/composables/usePoiDeps'
 import { useUrlFilters } from '~/composables/useUrlFilters'
+import { useCategoryRoute } from '~/composables/useCategoryRoute'
 import Home from '~/components/Home/Home.vue'
 import { type SiteInfosTheme, headerFromSettings } from '~/lib/apiSettings'
 import { useSiteStore } from '~/stores/site'
 import { menuStore as useMenuStore } from '~/stores/menu'
 import { mapStore as useMapStore } from '~/stores/map'
-import { regexForCategoryIds } from '~/composables/useIdsResolver'
 import type { PoiUnion } from '~/types/local/poi-deps'
 
 const { settings, theme } = storeToRefs(useSiteStore())
@@ -24,12 +24,13 @@ const { $trackingInit } = useNuxtApp()
 const menuStore = useMenuStore()
 const poiDepsCompo = usePoiDeps()
 const { teritorioCluster } = storeToRefs(mapStore)
-const { allFeatures, apiMenuCategory, selectedCategoryIds, selectedCategories } = storeToRefs(menuStore)
+const { allFeatures, selectedCategoryIds, selectedCategories } = storeToRefs(menuStore)
 
 const mainPoi = ref<ApiPoi>()
 const boundaryGeojson = ref<Polygon | MultiPolygon>()
-const poiId = ref<string>()
 const categoryIds = ref<number[]>([])
+
+const { poiId, parseCategoryIdsFromRoute } = useCategoryRoute('index-p1')
 
 const { boundary } = route.query
 if (boundary && typeof boundary === 'string' && settings.value?.polygons_extra) {
@@ -50,48 +51,6 @@ if (boundary && typeof boundary === 'string' && settings.value?.polygons_extra) 
       boundaryGeojson.value = boundaryObject.data as Polygon
     }
   }
-}
-
-/**
- * Parses category IDs from route params (p1).
- * Returns parsed category IDs or selected_by_default categories if no p1 param.
- * Updates poiId if p1 represents a single POI instead of a category.
- */
-function parseCategoryIdsFromRoute(): number[] {
-  let parsedCategoryIds: number[] = []
-  poiId.value = undefined
-
-  // Get category IDs from URL
-  if (route.params.p1) {
-    const match = route.params.p1.toString().match(regexForCategoryIds)
-
-    if (!match || (route.path.endsWith('/') && match.groups && (match.groups.cartocode || match.groups.reference || match.groups.osm)))
-      throw createError({ statusCode: 400, message: `No match for category ID: ${route.params.p1}` })
-
-    const catString = match.input?.split(',').map(id => Number.parseInt(id))
-
-    if (catString)
-      parsedCategoryIds = catString
-  }
-
-  // Get POI ID from URL (single numeric param without trailing slash = POI, not category)
-  if (parsedCategoryIds.length === 1 && route.name === 'index-p1' && !route.path.endsWith('/')) {
-    poiId.value = route.params.p1?.toString()
-    parsedCategoryIds = []
-  }
-
-  if (route.params.poiId)
-    poiId.value = route.params.poiId.toString()
-
-  // Fall back to selected_by_default categories when no category specified
-  if (!parsedCategoryIds.length && apiMenuCategory.value) {
-    apiMenuCategory.value.forEach((category) => {
-      if (category.selected_by_default)
-        parsedCategoryIds.push(category.id)
-    })
-  }
-
-  return parsedCategoryIds
 }
 
 // Initial parse on SSR/first load
@@ -246,7 +205,15 @@ onMounted(() => {
       if (newP1 === oldP1)
         return
 
-      const newCategoryIds = parseCategoryIdsFromRoute()
+      let newCategoryIds: number[]
+      try {
+        newCategoryIds = parseCategoryIdsFromRoute()
+      }
+      catch (e) {
+        showError(e as Parameters<typeof showError>[0])
+        return
+      }
+
       const hasChanged = JSON.stringify(newCategoryIds) !== JSON.stringify(categoryIds.value)
 
       if (hasChanged) {
