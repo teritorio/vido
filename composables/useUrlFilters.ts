@@ -258,7 +258,11 @@ export function useUrlFilters() {
   })
 
   /**
-   * Sync current filter state to URL query params using router.replace (no history entry).
+   * Sync current filter state to URL query params.
+   * - First filter activation (no ?f → has ?f): router.push — adds a history entry so
+   *   Back returns to the unfiltered category page.
+   * - Filter change while already filtered: router.replace — avoids polluting history.
+   * - Reset (has ?f → no ?f): router.replace.
    * Guards against spurious calls when the serialized state matches the current URL param.
    */
   function syncToUrl() {
@@ -277,7 +281,15 @@ export function useUrlFilters() {
       delete newQuery[PARAM_KEY]
     }
 
-    router.replace({ query: newQuery })
+    // Push only when adding filters for the first time so Back returns to the
+    // unfiltered page. All subsequent changes (modify / reset) use replace.
+    const wasFiltered = !!currentF
+    if (!wasFiltered && serialized) {
+      router.push({ query: newQuery })
+    }
+    else {
+      router.replace({ query: newQuery })
+    }
   }
 
   /**
