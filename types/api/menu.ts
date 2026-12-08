@@ -19,6 +19,9 @@ export interface ApiMenuGroup extends ApiMenuItem {
     color_line?: string
     display_mode: 'large' | 'compact'
     filters?: Filters[]
+    filter_panel?: {
+      open_by_default?: boolean
+    }
   }
 }
 

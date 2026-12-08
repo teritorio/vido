@@ -70,6 +70,7 @@ export default defineI18nLocale(() => {
       filter: 'Filtrer',
       filterTitle: 'Le filtre s\'appliquera uniquement aux catégories sélectionnées',
       editFilters: 'Modifier les filtres',
+      resetFilters: 'Effacer',
       categories: 'Catégories',
       cities: 'Communes',
       pois: 'Points d\'intérêts',

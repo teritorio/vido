@@ -419,6 +419,22 @@ export const menuStore = defineStore('menu', () => {
     }
   }
 
+  function resetGlobalFilters(groupId: number) {
+    const menuGroup = menuItems.value?.[groupId]
+    if (!menuGroup || !('menu_group' in menuGroup) || !menuGroup.menu_group.filters)
+      return
+
+    const resetFilters = menuGroup.menu_group.filters.map(filter => filterValueFactory(filter))
+    applyGlobalFilters({ groupId, filterValues: resetFilters })
+  }
+
+  function getMenuGroup(groupId: number): MenuGroup | undefined {
+    const menuItem = menuItems.value?.[groupId]
+    if (menuItem && 'menu_group' in menuItem)
+      return menuItem as MenuGroup
+    return undefined
+  }
+
   return {
     menuItems,
     selectedCategoryIds,
@@ -442,5 +458,7 @@ export const menuStore = defineStore('menu', () => {
     applyFilters,
     globalFilters,
     applyGlobalFilters,
+    resetGlobalFilters,
+    getMenuGroup,
   }
 })

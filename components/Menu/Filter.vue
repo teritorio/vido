@@ -136,15 +136,7 @@ function onCheckboxFilterChange(filterIndex: number, val: string, checked: boole
             class="tw-text-emerald-500 tw-rounded-full focus:tw-ring-0 focus:tw-ring-transparent"
             :name="`${filter.def.property.join('.')}_${value.value}`"
             :checked="filter.filterValues.includes(value.value)"
-            @change="
-              (e) =>
-                onCheckboxFilterChange(
-                  filterIndex,
-                  value.value,
-                  //@ts-ignore
-                  e.target.checked,
-                )
-            "
+            @change="(e: Event) => onCheckboxFilterChange(filterIndex, value.value, (e.target as HTMLInputElement).checked)"
           >
           {{ (value.name && value.name.fr) || value.value }}
         </label>

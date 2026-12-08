@@ -69,6 +69,7 @@ export default defineI18nLocale(() => {
       filter: 'Filter',
       filterTitle: 'The filter will only apply to selected categories',
       editFilters: 'Edit filters',
+      resetFilters: 'Reset',
       categories: 'Categories',
       cities: 'Cities',
       pois: 'Points of interest',

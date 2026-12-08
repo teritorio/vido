@@ -123,6 +123,10 @@ export function filterValuesIsSet(filterValues: FilterValues) {
   return filterValues.some(filterValue => isSet(filterValue))
 }
 
+export function countActiveFilters(filterValues: FilterValues): number {
+  return filterValues.filter(filterValue => isSet(filterValue)).length
+}
+
 export function filterValueFactory(filter: Filters): FilterValue {
   switch (filter.type) {
     case 'boolean':
