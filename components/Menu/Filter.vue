@@ -118,7 +118,7 @@ function getNumberRangeStep(filter: FilterValueNumberRange): number {
 </script>
 
 <template>
-  <div :class="global ? 'tw-flex tw-flex-col tw-gap-4 tw-px-4' : 'tw-basis-max tw-shrink tw-flex tw-flex-col tw-gap-4 tw-flex-1 tw-p-4'">
+  <div :class="global ? 'tw-flex tw-flex-col tw-gap-4 tw-py-2' : 'tw-basis-max tw-shrink tw-flex tw-flex-col tw-gap-4 tw-flex-1 tw-p-4'">
     <template
       v-for="(filter, filterIndex) in filtersSafeCopy"
       :key="'property' in filter.def ? filter.def.property.join('.') : filterIndex"

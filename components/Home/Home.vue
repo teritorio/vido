@@ -496,7 +496,7 @@ onBeforeUnmount(() => {
               name="headers"
               appear
               mode="out-in"
-              class="header-menu-scroll tw-overflow-y-auto tw-overflow-x-clip tw-h-full tw-pt-2 tw-pb-2"
+              class="header-menu-scroll tw-overflow-y-scroll tw-overflow-x-clip tw-h-full tw-pt-2 tw-pb-2"
             >
               <MenuBlock
                 v-if="isModeExplorerOrFavorites"

@@ -53,24 +53,23 @@ function resetAllFilters() {
 </script>
 
 <template>
-  <VExpansionPanels v-model="expandedPanels" multiple flat>
-    <VExpansionPanel value="filters" elevation="0" class="global-filters-panel">
+  <VExpansionPanels v-model="expandedPanels" multiple rounded="lg" class="tw-mb-3">
+    <VExpansionPanel value="filters" rounded="lg" class="global-filters-panel tw-border tw-border-zinc-200 tw-bg-zinc-50">
       <VExpansionPanelTitle
-        class="tw-px-0 tw-min-h-8"
+        class="tw-px-3 tw-min-h-10 tw-text-base"
         :class="isFiltered ? 'tw-text-emerald-500' : 'tw-text-zinc-500'"
       >
         <div class="tw-flex tw-items-center tw-flex-1">
           <FontAwesomeIcon
             :icon="isOpen ? 'chevron-up' : 'chevron-down'"
             class="tw-transition-transform"
-            size="sm"
           />
-          <FontAwesomeIcon icon="filter" size="sm" class="tw-ml-2" />
+          <FontAwesomeIcon icon="filter" class="tw-ml-2" />
           <span class="tw-ml-2">
             {{ isFiltered ? t('headerMenu.editFilters') : t('headerMenu.filter') }}
           </span>
           <VBadge
-            v-if="activeFilterCount > 0 && !isOpen"
+            v-if="activeFilterCount > 0"
             :content="activeFilterCount"
             color="primary"
             inline
@@ -83,14 +82,15 @@ function resetAllFilters() {
             variant="text"
             size="small"
             :title="t('headerMenu.resetFilters')"
-            class="tw-text-zinc-500 hover:tw-text-zinc-700"
+            class="tw-text-sm tw-text-zinc-500 hover:tw-text-zinc-700"
             @click.stop="resetAllFilters"
           >
-            <FontAwesomeIcon icon="times" size="sm" class="tw-mr-1.5" />
+            <FontAwesomeIcon icon="times" class="tw-mr-1.5" />
             {{ t('headerMenu.resetFilters') }}
           </VBtn>
         </template>
       </VExpansionPanelTitle>
+      <VDivider />
       <VExpansionPanelText>
         <template v-for="entry in filtersMap" :key="`collapsible-${entry.id}`">
           <FilterCompo
@@ -103,9 +103,4 @@ function resetAllFilters() {
       </VExpansionPanelText>
     </VExpansionPanel>
   </VExpansionPanels>
-  <VDivider
-    v-if="isOpen"
-    class="tw-mt-2 border-opacity-100"
-    role="presentation"
-  />
 </template>
