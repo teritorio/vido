@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import copy from 'fast-copy'
 import DateRange from '~/components/Filters/DateRange.vue'
-import NumberRange from '~/components/Filters/NumberRange.vue'
-import SelectFilter from '~/components/Filters/Select.vue'
 import { menuStore as useMenuStore } from '~/stores/menu'
 import type {
   FilterValueBoolean,
@@ -22,6 +20,7 @@ defineEmits<{
   (e: 'activateFilter', val: boolean): void
 }>()
 
+const { locale, t } = useI18n()
 const menuStore = useMenuStore()
 const filtersSafeCopy = computed(() => copy(props.filtersValues))
 
@@ -40,11 +39,10 @@ function applyChange(filters: FilterValues) {
   }
 }
 
-function onBooleanFilterChange(filterIndex: number, event: Event) {
-  const target = event.target as HTMLInputElement
+function onBooleanFilterChange(filterIndex: number, checked: boolean) {
   const filters = filtersSafeCopy.value
   const filter = filters[filterIndex] as FilterValueBoolean
-  filter.filterValue = target.checked
+  filter.filterValue = checked
   applyChange(filters)
 }
 
@@ -64,12 +62,14 @@ function onSelectionFilterDateChange(
   applyChange(filters)
 }
 
-function onSelectionFilterNumberRangeChange(
+function onNumberRangeFilterChange(
   filterIndex: number,
-  filterValue: FilterValueNumberRange,
+  value: readonly [number, number],
 ) {
   const filters = filtersSafeCopy.value
-  filters[filterIndex] = filterValue
+  const filter = filters[filterIndex] as FilterValueNumberRange
+  filter.filterValueMin = value[0]
+  filter.filterValueMax = value[1]
   applyChange(filters)
 }
 
@@ -77,16 +77,43 @@ function ucFirst(str: string): string {
   return str.charAt(0).toUpperCase() + str.slice(1)
 }
 
-function onCheckboxFilterChange(filterIndex: number, val: string, checked: boolean) {
+function onCheckboxesListChange(filterIndex: number, values: string[]) {
   const filters = filtersSafeCopy.value
   const filter = filters[filterIndex] as FilterValueList
-
-  if (checked && !filter.filterValues.includes(val))
-    filter.filterValues.push(val)
-  else if (!checked)
-    filter.filterValues = filter.filterValues.filter(k => k !== val)
-
+  filter.filterValues = values
   applyChange(filters)
+}
+
+function normalize(str: string): string {
+  return str
+    .toLocaleLowerCase()
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+}
+
+function filterEasy(value: string, query: string): number {
+  if (value == null || query == null)
+    return -1
+  return normalize(value).indexOf(normalize(query))
+}
+
+function getAutocompleteItems(filter: FilterValueList): { title: string, value: string }[] {
+  return filter.def.values.map(value => ({
+    title: String((value.name && value.name.fr) || value.value),
+    value: value.value,
+  })).sort((a, b) => a.title.localeCompare(b.title, locale.value, { sensitivity: 'base' }))
+}
+
+function getNumberRangeValue(filter: FilterValueNumberRange): [number, number] {
+  return [
+    filter.filterValueMin ?? filter.def.min,
+    filter.filterValueMax ?? filter.def.max,
+  ]
+}
+
+function getNumberRangeStep(filter: FilterValueNumberRange): number {
+  const range = filter.def.max - filter.def.min
+  return Math.max(Math.round(range / 50), 1)
 }
 </script>
 
@@ -97,27 +124,29 @@ function onCheckboxFilterChange(filterIndex: number, val: string, checked: boole
       :key="'property' in filter.def ? filter.def.property.join('.') : filterIndex"
     >
       <div v-if="filter.type === 'boolean'">
-        <label class="tw-block tw-mb-1 tw-text-zinc-800 tw-cursor-pointer">
-          <input
-            type="checkbox"
-            class="tw-text-emerald-500 tw-rounded-full focus:tw-ring-0 focus:tw-ring-transparent"
-            :name="filter.def.property.join('.')"
-            :checked="filter.filterValue"
-            @change="onBooleanFilterChange(filterIndex, $event)"
-          >
-          {{ ucFirst((filter.def.name && filter.def.name.fr) || filter.def.property.join('.')) }}
-        </label>
+        <VCheckbox
+          :model-value="filter.filterValue"
+          :label="ucFirst((filter.def.name && filter.def.name.fr) || filter.def.property.join('.'))"
+          color="primary"
+          hide-details
+          density="compact"
+          @update:model-value="onBooleanFilterChange(filterIndex, $event as boolean)"
+        />
       </div>
       <div v-else-if="filter.type === 'multiselection'">
-        <label
-          :for="filter.def.property.join('.')"
-          class="tw-block tw-mb-2 tw-text-zinc-500 tw-cursor-pointer"
-        >
-          {{ ucFirst((filter.def.name && filter.def.name.fr) || filter.def.property.join('.')) }}
-        </label>
-        <SelectFilter
-          :filter="filter"
-          @change="onSelectionFilterChange(filterIndex, $event)"
+        <VAutocomplete
+          :model-value="filter.filterValues"
+          :items="getAutocompleteItems(filter)"
+          :label="ucFirst((filter.def.name && filter.def.name.fr) || filter.def.property.join('.'))"
+          multiple
+          chips
+          closable-chips
+          clearable
+          hide-details="auto"
+          density="compact"
+          :custom-filter="filterEasy"
+          :no-data-text="t('listFilter.noData')"
+          @update:model-value="onSelectionFilterChange(filterIndex, $event as string[] | undefined)"
           @click="$emit('activateFilter', true)"
           @blur="$emit('activateFilter', false)"
         />
@@ -126,20 +155,23 @@ function onCheckboxFilterChange(filterIndex: number, val: string, checked: boole
         <p class="tw-mb-2 tw-text-zinc-500">
           {{ ucFirst((filter.def.name && filter.def.name.fr) || filter.def.property.join('.')) }}
         </p>
-        <label
-          v-for="value in filter.def.values"
-          :key="value.value"
-          class="tw-block tw-mb-1 tw-text-zinc-800 tw-cursor-pointer"
+        <VChipGroup
+          :model-value="filter.filterValues"
+          multiple
+          column
+          @update:model-value="onCheckboxesListChange(filterIndex, $event as string[])"
         >
-          <input
-            type="checkbox"
-            class="tw-text-emerald-500 tw-rounded-full focus:tw-ring-0 focus:tw-ring-transparent"
-            :name="`${filter.def.property.join('.')}_${value.value}`"
-            :checked="filter.filterValues.includes(value.value)"
-            @change="(e: Event) => onCheckboxFilterChange(filterIndex, value.value, (e.target as HTMLInputElement).checked)"
+          <VChip
+            v-for="value in filter.def.values"
+            :key="value.value"
+            :value="value.value"
+            :variant="filter.filterValues.includes(value.value) ? 'flat' : 'outlined'"
+            :color="filter.filterValues.includes(value.value) ? 'primary' : undefined"
+            filter
           >
-          {{ (value.name && value.name.fr) || value.value }}
-        </label>
+            {{ (value.name && value.name.fr) || value.value }}
+          </VChip>
+        </VChipGroup>
       </div>
       <div v-else-if="filter.type === 'date_range'">
         <DateRange
@@ -148,13 +180,21 @@ function onCheckboxFilterChange(filterIndex: number, val: string, checked: boole
         />
       </div>
       <div v-else-if="filter.type === 'number_range'">
-        <label class="tw-block tw-mb-1 tw-text-zinc-800 tw-cursor-pointer">
+        <div class="tw-mb-1 tw-text-zinc-800">
           {{ ucFirst((filter.def.name && filter.def.name.fr) || filter.def.property.join('.')) }}
-          <NumberRange
-            :filter="filter"
-            @change="onSelectionFilterNumberRangeChange(filterIndex, $event)"
-          />
-        </label>
+        </div>
+        <VRangeSlider
+          :model-value="getNumberRangeValue(filter)"
+          :min="filter.def.min"
+          :max="filter.def.max"
+          :step="getNumberRangeStep(filter)"
+          thumb-label="always"
+          color="primary"
+          hide-details="auto"
+          strict
+          class="tw-mt-7"
+          @update:model-value="onNumberRangeFilterChange(filterIndex, $event as readonly [number, number])"
+        />
       </div>
     </template>
   </div>

@@ -23,14 +23,18 @@ const shouldOpenByDefault = computed(() => {
   })
 })
 
-const isOpen = ref(shouldOpenByDefault.value)
+// VExpansionPanels uses an array of panel values for v-model
+// Using 'filters' as the panel value
+const expandedPanels = ref<string[]>(shouldOpenByDefault.value ? ['filters'] : [])
+
+const isOpen = computed(() => expandedPanels.value.includes('filters'))
 
 // If menuItems loads asynchronously after mount, open the panel once when the config becomes
 // available. { once: true } ensures the watcher self-destructs after the first trigger so that
 // subsequent user interactions (closing the panel) are not overridden.
 watch(shouldOpenByDefault, (newValue) => {
-  if (newValue)
-    isOpen.value = true
+  if (newValue && !expandedPanels.value.includes('filters'))
+    expandedPanels.value = ['filters']
 }, { once: true })
 
 const isFiltered = computed(() => {
@@ -49,61 +53,62 @@ function resetAllFilters() {
 </script>
 
 <template>
-  <div class="tw-flex tw-flex-col">
-    <div class="tw-flex tw-items-center tw-gap-2">
-      <button
-        type="button"
+  <VExpansionPanels v-model="expandedPanels" flat>
+    <VExpansionPanel value="filters" elevation="0" class="global-filters-panel">
+      <VExpansionPanelTitle
         :title="t('headerMenu.filterTitle')"
-        class="tw-flex tw-items-center tw-flex-1 tw-h-12 sm:tw-h-8 tw-text-left tw-cursor-pointer tw-rounded-lg tw-outline-none focus:tw-outline-none tw-transition-colors hover:tw-bg-zinc-100"
-        :class="[
-          isFiltered ? 'tw-text-emerald-500' : 'tw-text-zinc-500',
-        ]"
-        @click="isOpen = !isOpen"
+        class="tw-px-0 tw-min-h-8"
+        :class="isFiltered ? 'tw-text-emerald-500' : 'tw-text-zinc-500'"
       >
-        <FontAwesomeIcon
-          :icon="isOpen ? 'chevron-up' : 'chevron-down'"
-          class="tw-transition-transform"
-          size="sm"
-        />
-        <FontAwesomeIcon icon="filter" size="sm" class="tw-ml-2" />
-        <span class="tw-ml-2">
-          {{ isFiltered ? t('headerMenu.editFilters') : t('headerMenu.filter') }}
-        </span>
-        <span
-          v-if="activeFilterCount > 0 && !isOpen"
-          class="tw-ml-2 tw-inline-flex tw-items-center tw-justify-center tw-min-w-5 tw-h-5 tw-px-1.5 tw-text-xs tw-font-medium tw-text-white tw-bg-emerald-500 tw-rounded-full"
-        >
-          {{ activeFilterCount }}
-        </span>
-      </button>
-
-      <button
-        v-if="isFiltered"
-        type="button"
-        :title="t('headerMenu.resetFilters')"
-        class="tw-flex tw-items-center tw-justify-center tw-h-8 tw-px-3 tw-text-sm tw-text-zinc-500 tw-cursor-pointer tw-rounded-lg tw-outline-none focus:tw-outline-none tw-transition-colors hover:tw-bg-zinc-100 hover:tw-text-zinc-700"
-        @click="resetAllFilters"
-      >
-        <FontAwesomeIcon icon="times" size="sm" class="tw-mr-1.5" />
-        {{ t('headerMenu.resetFilters') }}
-      </button>
-    </div>
-
-    <div v-show="isOpen" class="tw-pt-2">
-      <template v-for="entry in filtersMap" :key="`collapsible-${entry.id}`">
-        <FilterCompo
-          :id="entry.id"
-          :filters-values="entry.filtersValues"
-          global
-          @activate-filter="$emit('activateFilter', $event)"
-        />
-      </template>
-    </div>
-
-    <VDivider
-      v-if="isOpen"
-      class="tw-mt-2 border-opacity-100"
-      role="presentation"
-    />
-  </div>
+        <template #default="{ expanded }">
+          <div class="tw-flex tw-items-center tw-flex-1">
+            <FontAwesomeIcon
+              :icon="expanded ? 'chevron-up' : 'chevron-down'"
+              class="tw-transition-transform"
+              size="sm"
+            />
+            <FontAwesomeIcon icon="filter" size="sm" class="tw-ml-2" />
+            <span class="tw-ml-2">
+              {{ isFiltered ? t('headerMenu.editFilters') : t('headerMenu.filter') }}
+            </span>
+            <VBadge
+              v-if="activeFilterCount > 0 && !expanded"
+              :content="activeFilterCount"
+              color="primary"
+              inline
+              class="tw-ml-2"
+            />
+          </div>
+        </template>
+        <template #actions>
+          <VBtn
+            v-if="isFiltered"
+            variant="text"
+            size="small"
+            :title="t('headerMenu.resetFilters')"
+            class="tw-text-zinc-500 hover:tw-text-zinc-700"
+            @click.stop="resetAllFilters"
+          >
+            <FontAwesomeIcon icon="times" size="sm" class="tw-mr-1.5" />
+            {{ t('headerMenu.resetFilters') }}
+          </VBtn>
+        </template>
+      </VExpansionPanelTitle>
+      <VExpansionPanelText>
+        <template v-for="entry in filtersMap" :key="`collapsible-${entry.id}`">
+          <FilterCompo
+            :id="entry.id"
+            :filters-values="entry.filtersValues"
+            global
+            @activate-filter="$emit('activateFilter', $event)"
+          />
+        </template>
+      </VExpansionPanelText>
+    </VExpansionPanel>
+  </VExpansionPanels>
+  <VDivider
+    v-if="isOpen"
+    class="tw-mt-2 border-opacity-100"
+    role="presentation"
+  />
 </template>

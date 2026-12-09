@@ -161,6 +161,7 @@ export default defineI18nLocale(() => {
     },
     listFilter: {
       label: 'Search or add a value',
+      noData: 'No matching items',
     },
     fields: {
       contrib: {
