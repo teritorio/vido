@@ -419,6 +419,15 @@ export const menuStore = defineStore('menu', () => {
     }
   }
 
+  function resetCategoryFilters(categoryId: number) {
+    const menuItem = menuItems.value?.[categoryId]
+    if (!menuItem || !('category' in menuItem) || !menuItem.category.filters)
+      return
+
+    const resetFilters = menuItem.category.filters.map(filter => filterValueFactory(filter))
+    applyFilters({ categoryId, filterValues: resetFilters })
+  }
+
   function resetGlobalFilters(groupId: number) {
     const menuGroup = menuItems.value?.[groupId]
     if (!menuGroup || !('menu_group' in menuGroup) || !menuGroup.menu_group.filters)
@@ -456,6 +465,7 @@ export const menuStore = defineStore('menu', () => {
     fetchFeatures,
     filterByDeps,
     applyFilters,
+    resetCategoryFilters,
     globalFilters,
     applyGlobalFilters,
     resetGlobalFilters,
