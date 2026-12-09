@@ -25,10 +25,13 @@ const shouldOpenByDefault = computed(() => {
 
 const isOpen = ref(shouldOpenByDefault.value)
 
+// If menuItems loads asynchronously after mount, open the panel once when the config becomes
+// available. { once: true } ensures the watcher self-destructs after the first trigger so that
+// subsequent user interactions (closing the panel) are not overridden.
 watch(shouldOpenByDefault, (newValue) => {
   if (newValue)
     isOpen.value = true
-})
+}, { once: true })
 
 const isFiltered = computed(() => {
   return props.filtersMap.some(entry => filterValuesIsSet(entry.filtersValues))
