@@ -56,6 +56,7 @@ function resetAllFilters() {
   <VExpansionPanels v-model="expandedPanels" multiple rounded="lg" class="tw-mb-3">
     <VExpansionPanel value="filters" rounded="lg" class="global-filters-panel tw-border tw-border-zinc-200 tw-bg-zinc-50">
       <VExpansionPanelTitle
+        hide-actions
         class="tw-px-3 tw-min-h-10 tw-text-base"
         :class="isFiltered ? 'tw-text-emerald-500' : 'tw-text-zinc-500'"
       >
@@ -76,19 +77,16 @@ function resetAllFilters() {
             class="tw-ml-2"
           />
         </div>
-        <template #actions>
-          <VBtn
-            v-if="isFiltered"
-            variant="text"
-            size="small"
-            :title="t('headerMenu.resetFilters')"
-            class="tw-text-sm tw-text-zinc-500 hover:tw-text-zinc-700"
-            @click.stop="resetAllFilters"
-          >
-            <FontAwesomeIcon icon="times" class="tw-mr-1.5" />
-            {{ t('headerMenu.resetFilters') }}
-          </VBtn>
-        </template>
+        <div
+          v-if="isFiltered"
+          role="button"
+          :title="t('headerMenu.resetFilters')"
+          class="tw-text-sm tw-text-zinc-500 hover:tw-text-zinc-700 tw-flex tw-items-center tw-cursor-pointer tw-px-2 tw-py-1 tw-rounded"
+          @click.stop="resetAllFilters"
+        >
+          <FontAwesomeIcon icon="times" class="tw-mr-1.5" />
+          {{ t('headerMenu.resetFilters') }}
+        </div>
       </VExpansionPanelTitle>
       <VDivider />
       <VExpansionPanelText>
