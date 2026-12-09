@@ -53,33 +53,30 @@ function resetAllFilters() {
 </script>
 
 <template>
-  <VExpansionPanels v-model="expandedPanels" flat>
+  <VExpansionPanels v-model="expandedPanels" multiple flat>
     <VExpansionPanel value="filters" elevation="0" class="global-filters-panel">
       <VExpansionPanelTitle
-        :title="t('headerMenu.filterTitle')"
         class="tw-px-0 tw-min-h-8"
         :class="isFiltered ? 'tw-text-emerald-500' : 'tw-text-zinc-500'"
       >
-        <template #default="{ expanded }">
-          <div class="tw-flex tw-items-center tw-flex-1">
-            <FontAwesomeIcon
-              :icon="expanded ? 'chevron-up' : 'chevron-down'"
-              class="tw-transition-transform"
-              size="sm"
-            />
-            <FontAwesomeIcon icon="filter" size="sm" class="tw-ml-2" />
-            <span class="tw-ml-2">
-              {{ isFiltered ? t('headerMenu.editFilters') : t('headerMenu.filter') }}
-            </span>
-            <VBadge
-              v-if="activeFilterCount > 0 && !expanded"
-              :content="activeFilterCount"
-              color="primary"
-              inline
-              class="tw-ml-2"
-            />
-          </div>
-        </template>
+        <div class="tw-flex tw-items-center tw-flex-1">
+          <FontAwesomeIcon
+            :icon="isOpen ? 'chevron-up' : 'chevron-down'"
+            class="tw-transition-transform"
+            size="sm"
+          />
+          <FontAwesomeIcon icon="filter" size="sm" class="tw-ml-2" />
+          <span class="tw-ml-2">
+            {{ isFiltered ? t('headerMenu.editFilters') : t('headerMenu.filter') }}
+          </span>
+          <VBadge
+            v-if="activeFilterCount > 0 && !isOpen"
+            :content="activeFilterCount"
+            color="primary"
+            inline
+            class="tw-ml-2"
+          />
+        </div>
         <template #actions>
           <VBtn
             v-if="isFiltered"
