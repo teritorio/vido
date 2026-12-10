@@ -24,6 +24,17 @@ const isFiltered = computed(() => filterValuesIsSet(props.filtersValues))
 
 const activeFilterCount = computed(() => countActiveFilters(props.filtersValues))
 
+const filtersLabel = computed(() => {
+  const menuItem = menuStore.menuItems?.[props.id]
+  if (menuItem && 'category' in menuItem)
+    return menuItem.category.filters_label?.fr
+  return undefined
+})
+
+const headerLabel = computed(() => {
+  return filtersLabel.value ?? (isFiltered.value ? t('headerMenu.editFilters') : t('headerMenu.filter'))
+})
+
 function resetFilters() {
   menuStore.resetCategoryFilters(props.id)
 }
@@ -39,7 +50,7 @@ function resetFilters() {
       <div class="tw-flex tw-items-center tw-gap-1.5">
         <FontAwesomeIcon :icon="isOpen ? 'chevron-up' : 'chevron-down'" size="xs" />
         <FontAwesomeIcon icon="filter" size="xs" />
-        <span>{{ isFiltered ? t('headerMenu.editFilters') : t('headerMenu.filter') }}</span>
+        <span>{{ headerLabel }}</span>
         <VBadge
           v-if="activeFilterCount > 0"
           :content="activeFilterCount"

@@ -45,6 +45,19 @@ const activeFilterCount = computed(() => {
   return props.filtersMap.reduce((total, entry) => total + countActiveFilters(entry.filtersValues), 0)
 })
 
+const filtersLabel = computed(() => {
+  for (const entry of props.filtersMap) {
+    const label = menuStore.getMenuGroup(entry.id)?.menu_group.filters_label?.fr
+    if (label)
+      return label
+  }
+  return undefined
+})
+
+const headerLabel = computed(() => {
+  return filtersLabel.value ?? (isFiltered.value ? t('headerMenu.editFilters') : t('headerMenu.filter'))
+})
+
 function resetAllFilters() {
   props.filtersMap.forEach((entry) => {
     menuStore.resetGlobalFilters(entry.id)
@@ -67,7 +80,7 @@ function resetAllFilters() {
           />
           <FontAwesomeIcon icon="filter" class="tw-ml-2" />
           <span class="tw-ml-2">
-            {{ isFiltered ? t('headerMenu.editFilters') : t('headerMenu.filter') }}
+            {{ headerLabel }}
           </span>
           <VBadge
             v-if="activeFilterCount > 0"
