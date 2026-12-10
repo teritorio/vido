@@ -30,49 +30,40 @@ function resetFilters() {
 </script>
 
 <template>
-  <VExpansionPanels v-model="expandedPanels" multiple rounded="lg" class="tw-mb-3">
-    <VExpansionPanel value="filters" rounded="lg" class="tw-border tw-border-zinc-200 tw-bg-zinc-50">
-      <VExpansionPanelTitle
-        hide-actions
-        class="tw-px-3 tw-min-h-10 tw-text-base"
-        :class="isFiltered ? 'tw-text-emerald-500' : 'tw-text-zinc-500'"
-      >
-        <div class="tw-flex tw-items-center tw-flex-1">
-          <FontAwesomeIcon
-            :icon="isOpen ? 'chevron-up' : 'chevron-down'"
-            class="tw-transition-transform"
-          />
-          <FontAwesomeIcon icon="filter" class="tw-ml-2" />
-          <span class="tw-ml-2">
-            {{ isFiltered ? t('headerMenu.editFilters') : t('headerMenu.filter') }}
-          </span>
-          <VBadge
-            v-if="activeFilterCount > 0"
-            :content="activeFilterCount"
-            color="primary"
-            inline
-            class="tw-ml-2"
-          />
-        </div>
-        <div
-          v-if="isFiltered"
-          role="button"
-          :title="t('headerMenu.resetFilters')"
-          class="tw-text-sm tw-text-zinc-500 hover:tw-text-zinc-700 tw-flex tw-items-center tw-cursor-pointer tw-px-2 tw-py-1 tw-rounded"
-          @click.stop="resetFilters"
-        >
-          <FontAwesomeIcon icon="times" class="tw-mr-1.5" />
-          {{ t('headerMenu.resetFilters') }}
-        </div>
-      </VExpansionPanelTitle>
-      <VDivider />
-      <VExpansionPanelText>
-        <FilterCompo
-          :id="id"
-          :filters-values="filtersValues"
-          @activate-filter="$emit('activateFilter', $event)"
+  <div class="tw-border-l-2 tw-border-zinc-300 tw-pl-3 tw-mb-2">
+    <div
+      class="tw-flex tw-items-center tw-justify-between tw-py-1 tw-cursor-pointer tw-text-sm"
+      :class="isFiltered ? 'tw-text-emerald-500' : 'tw-text-zinc-400'"
+      @click="expandedPanels = isOpen ? [] : ['filters']"
+    >
+      <div class="tw-flex tw-items-center tw-gap-1.5">
+        <FontAwesomeIcon :icon="isOpen ? 'chevron-up' : 'chevron-down'" size="xs" />
+        <FontAwesomeIcon icon="filter" size="xs" />
+        <span>{{ isFiltered ? t('headerMenu.editFilters') : t('headerMenu.filter') }}</span>
+        <VBadge
+          v-if="activeFilterCount > 0"
+          :content="activeFilterCount"
+          color="primary"
+          inline
         />
-      </VExpansionPanelText>
-    </VExpansionPanel>
-  </VExpansionPanels>
+      </div>
+      <div
+        v-if="isFiltered"
+        role="button"
+        :title="t('headerMenu.resetFilters')"
+        class="tw-text-xs tw-text-zinc-400 hover:tw-text-zinc-600 tw-flex tw-items-center tw-gap-1 tw-px-1"
+        @click.stop="resetFilters"
+      >
+        <FontAwesomeIcon icon="times" size="xs" />
+        {{ t('headerMenu.resetFilters') }}
+      </div>
+    </div>
+    <div v-if="isOpen" class="tw-pt-1">
+      <FilterCompo
+        :id="id"
+        :filters-values="filtersValues"
+        @activate-filter="$emit('activateFilter', $event)"
+      />
+    </div>
+  </div>
 </template>
