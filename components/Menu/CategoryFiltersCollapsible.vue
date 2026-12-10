@@ -14,7 +14,7 @@ defineEmits<{
   (e: 'activateFilter', val: boolean): void
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const menuStore = useMenuStore()
 
 const expandedPanels = ref<string[]>([])
@@ -23,6 +23,23 @@ const isOpen = computed(() => expandedPanels.value.includes('filters'))
 const isFiltered = computed(() => filterValuesIsSet(props.filtersValues))
 
 const activeFilterCount = computed(() => countActiveFilters(props.filtersValues))
+
+const filtersLabel = computed(() => {
+  const menuItem = menuStore.menuItems?.[props.id]
+  if (menuItem && 'category' in menuItem) {
+    const filtersLabelMap = menuItem.category.filters_label
+    if (filtersLabelMap) {
+      const lang = locale.value.substring(0, 2)
+      return filtersLabelMap[lang as keyof typeof filtersLabelMap]
+        ?? Object.values(filtersLabelMap).find(v => !!v)
+    }
+  }
+  return undefined
+})
+
+const headerLabel = computed(() => {
+  return filtersLabel.value ?? (isFiltered.value ? t('headerMenu.editFilters') : t('headerMenu.filter'))
+})
 
 function resetFilters() {
   menuStore.resetCategoryFilters(props.id)
@@ -39,7 +56,7 @@ function resetFilters() {
       <div class="tw-flex tw-items-center tw-gap-1.5">
         <FontAwesomeIcon :icon="isOpen ? 'chevron-up' : 'chevron-down'" size="xs" />
         <FontAwesomeIcon icon="filter" size="xs" />
-        <span>{{ isFiltered ? t('headerMenu.editFilters') : t('headerMenu.filter') }}</span>
+        <span>{{ headerLabel }}</span>
         <VBadge
           v-if="activeFilterCount > 0"
           :content="activeFilterCount"

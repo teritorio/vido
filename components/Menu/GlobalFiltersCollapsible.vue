@@ -13,7 +13,7 @@ defineEmits<{
   (e: 'activateFilter', val: boolean): void
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const menuStore = useMenuStore()
 
 const shouldOpenByDefault = computed(() => {
@@ -45,6 +45,24 @@ const activeFilterCount = computed(() => {
   return props.filtersMap.reduce((total, entry) => total + countActiveFilters(entry.filtersValues), 0)
 })
 
+const filtersLabel = computed(() => {
+  for (const entry of props.filtersMap) {
+    const filtersLabelMap = menuStore.getMenuGroup(entry.id)?.menu_group.filters_label
+    if (filtersLabelMap) {
+      const lang = locale.value.substring(0, 2)
+      const label = filtersLabelMap[lang as keyof typeof filtersLabelMap]
+        ?? Object.values(filtersLabelMap).find(v => !!v)
+      if (label)
+        return label
+    }
+  }
+  return undefined
+})
+
+const headerLabel = computed(() => {
+  return filtersLabel.value ?? (isFiltered.value ? t('headerMenu.editFilters') : t('headerMenu.filter'))
+})
+
 function resetAllFilters() {
   props.filtersMap.forEach((entry) => {
     menuStore.resetGlobalFilters(entry.id)
@@ -67,7 +85,7 @@ function resetAllFilters() {
           />
           <FontAwesomeIcon icon="filter" class="tw-ml-2" />
           <span class="tw-ml-2">
-            {{ isFiltered ? t('headerMenu.editFilters') : t('headerMenu.filter') }}
+            {{ headerLabel }}
           </span>
           <VBadge
             v-if="activeFilterCount > 0"
