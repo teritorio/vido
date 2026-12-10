@@ -70,7 +70,6 @@ function categoryHasFilters(menuItem: MenuItem) {
         v-else-if="menuItem.category"
         :category="menuItem"
         :selected="isCategorySelected(menuItem.id)"
-        :filters="filters[menuItem.id]"
         :size="size"
         :display-mode-default="displayModeDefault"
         :class="

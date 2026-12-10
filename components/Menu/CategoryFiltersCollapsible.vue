@@ -50,9 +50,12 @@ function resetFilters() {
       <div
         v-if="isFiltered"
         role="button"
+        tabindex="0"
         :title="t('headerMenu.resetFilters')"
         class="tw-text-xs tw-text-zinc-400 hover:tw-text-zinc-600 tw-flex tw-items-center tw-gap-1 tw-px-1"
         @click.stop="resetFilters"
+        @keydown.enter.stop="resetFilters"
+        @keydown.space.stop.prevent="resetFilters"
       >
         <FontAwesomeIcon icon="times" size="xs" />
         {{ t('headerMenu.resetFilters') }}
