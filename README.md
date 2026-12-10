@@ -29,6 +29,7 @@ Full entry points documentation available on [api.yml](public/api.yaml) and on s
   * Parameters:
     * `boundary`: an alternative boundary key from settings `polygons_extra`.
     * `clipingPolygonSlug`: POI filtering by polygon (key from settings `polygons_extra`).
+    * `f`: active filter state, serialized as `<segment>|<segment>|...`. Each segment is `c<catId>~<propPath>~<value>` (category filter) or `g<groupId>~<propPath>~<value>` (global filter). Value encoding depends on filter type: `1` (boolean), comma-separated values (multiselection), `begin,end` ISO dates (date_range), `min,max` (number_range). Special characters (`~`, `|`, `,`) are percent-encoded. This parameter is managed automatically by the app; pages with `?f=` receive `noindex,follow` from search engines.
 * Embedded: `/embedded/`, same subpath and parameters as full page.
   * Parameters:
     * `showEmbeddedUi`: Show/hide category selector and selected categories indicator (values: true | false)
@@ -192,6 +193,47 @@ Media fields:
 Display fields:
 * `color`: color value.
 * `rating-scale`: rating scale.
+
+## Filters configuration
+
+Optional fields on `ApiMenuGroup.menu_group` and `ApiMenuCategory.category` to control filter panel behavior.
+
+### `filters_label`
+
+Type: `MultilingualString` (optional)
+
+Overrides the default "Filter" / "Edit filters" label in the filter panel header with a custom multilingual string. When absent, the app falls back to the standard i18n label.
+
+Supported on:
+* `ApiMenuGroup.menu_group.filters_label`
+* `ApiMenuCategory.category.filters_label`
+
+Example:
+```json
+{
+  "menu_group": {
+    "filters_label": { "fr": "par dates", "en": "by dates", "es": "por fechas" }
+  }
+}
+```
+
+### `filter_panel.open_by_default`
+
+Type: `boolean` (optional, default: `false`)
+
+When `true`, the filter panel for a menu group is expanded on initial load. Useful when filters are central to the navigation experience.
+
+Supported on:
+* `ApiMenuGroup.menu_group.filter_panel.open_by_default`
+
+Example:
+```json
+{
+  "menu_group": {
+    "filter_panel": { "open_by_default": true }
+  }
+}
+```
 
 ## Users tracking
 
