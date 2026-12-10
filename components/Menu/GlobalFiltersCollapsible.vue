@@ -13,7 +13,7 @@ defineEmits<{
   (e: 'activateFilter', val: boolean): void
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const menuStore = useMenuStore()
 
 const shouldOpenByDefault = computed(() => {
@@ -47,9 +47,14 @@ const activeFilterCount = computed(() => {
 
 const filtersLabel = computed(() => {
   for (const entry of props.filtersMap) {
-    const label = menuStore.getMenuGroup(entry.id)?.menu_group.filters_label?.fr
-    if (label)
-      return label
+    const filtersLabelMap = menuStore.getMenuGroup(entry.id)?.menu_group.filters_label
+    if (filtersLabelMap) {
+      const lang = locale.value.substring(0, 2)
+      const label = filtersLabelMap[lang as keyof typeof filtersLabelMap]
+        ?? Object.values(filtersLabelMap).find(v => !!v)
+      if (label)
+        return label
+    }
   }
   return undefined
 })

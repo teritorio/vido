@@ -14,7 +14,7 @@ defineEmits<{
   (e: 'activateFilter', val: boolean): void
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const menuStore = useMenuStore()
 
 const expandedPanels = ref<string[]>([])
@@ -26,8 +26,14 @@ const activeFilterCount = computed(() => countActiveFilters(props.filtersValues)
 
 const filtersLabel = computed(() => {
   const menuItem = menuStore.menuItems?.[props.id]
-  if (menuItem && 'category' in menuItem)
-    return menuItem.category.filters_label?.fr
+  if (menuItem && 'category' in menuItem) {
+    const filtersLabelMap = menuItem.category.filters_label
+    if (filtersLabelMap) {
+      const lang = locale.value.substring(0, 2)
+      return filtersLabelMap[lang as keyof typeof filtersLabelMap]
+        ?? Object.values(filtersLabelMap).find(v => !!v)
+    }
+  }
   return undefined
 })
 
