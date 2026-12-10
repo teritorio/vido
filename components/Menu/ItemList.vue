@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { FontAwesomeIconProps } from '@fortawesome/vue-fontawesome'
 import Category from '~/components/Menu/Category.vue'
+import CategoryFiltersCollapsible from '~/components/Menu/CategoryFiltersCollapsible.vue'
 import MenuGroup from '~/components/Menu/Group.vue'
 import LinkItem from '~/components/Menu/Link.vue'
 import type { ApiMenuItem } from '~/types/api/menu'
@@ -19,7 +20,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'menuGroupClick', menuItem: MenuGroupType): void
   (e: 'categoryClick', menuItemId: ApiMenuItem['id']): void
-  (e: 'filterClick', categoryId: MenuCategory['id']): void
+  (e: 'activateFilter', val: boolean): void
 }>()
 
 function onMenuGroupClick(menuItem: MenuGroupType) {
@@ -30,12 +31,12 @@ function onCategoryClick(menuItem: MenuItem) {
   emit('categoryClick', menuItem.id)
 }
 
-function onFilterClick(categoryId: MenuCategory['id']) {
-  emit('filterClick', categoryId)
-}
-
 function isCategorySelected(categoryId: MenuCategory['id']) {
   return props.selectedCategoriesIds.includes(categoryId)
+}
+
+function categoryHasFilters(menuItem: MenuItem) {
+  return 'category' in menuItem && (menuItem.category.filters?.length ?? 0) > 0
 }
 </script>
 
@@ -69,7 +70,6 @@ function isCategorySelected(categoryId: MenuCategory['id']) {
         v-else-if="menuItem.category"
         :category="menuItem"
         :selected="isCategorySelected(menuItem.id)"
-        :filters="filters[menuItem.id]"
         :size="size"
         :display-mode-default="displayModeDefault"
         :class="
@@ -77,7 +77,13 @@ function isCategorySelected(categoryId: MenuCategory['id']) {
             === 'large' && ['tw-col-start-1 tw-col-span-4']
         "
         @click="onCategoryClick(menuItem)"
-        @filter-click="onFilterClick($event)"
+      />
+      <CategoryFiltersCollapsible
+        v-if="'category' in menuItem && isCategorySelected(menuItem.id) && categoryHasFilters(menuItem)"
+        :id="menuItem.id"
+        :filters-values="filters[menuItem.id]"
+        class="tw-col-start-1 tw-col-span-4"
+        @activate-filter="$emit('activateFilter', $event)"
       />
     </template>
   </div>

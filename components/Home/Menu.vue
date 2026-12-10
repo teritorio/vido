@@ -3,7 +3,6 @@ import type { FontAwesomeIconProps } from '@fortawesome/vue-fontawesome'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { storeToRefs } from 'pinia'
 import BreadcrumbsWrapper from '~/components/BreadcrumbsWrapper.vue'
-import FilterCompo from '~/components/Menu/Filter.vue'
 import GlobalFiltersCollapsible from '~/components/Menu/GlobalFiltersCollapsible.vue'
 import ItemList from '~/components/Menu/ItemList.vue'
 import type { ApiMenuCategory } from '~/types/api/menu'
@@ -35,7 +34,7 @@ const slots = useSlots()
 const menuStore = useMenuStore()
 const navigationStore = useNavigationStore()
 const { contribMode } = useContrib()
-const { currentParent, isRootMenu, categoryIdFilter } = storeToRefs(navigationStore)
+const { currentParent, isRootMenu } = storeToRefs(navigationStore)
 const { filters, globalFilters, selectedCategoryIds, menuItems } = storeToRefs(menuStore)
 
 const dynamicComponent = computed(() => componentMap[props.menuBlock])
@@ -132,29 +131,7 @@ function onClickUnselectAll(): void {
 </script>
 
 <template>
-  <component
-    :is="dynamicComponent"
-    v-if="categoryIdFilter"
-  >
-    <div class="tw-w-full tw-flex tw-justify-between tw-pb-4">
-      <button
-        type="button"
-        class="tw-flex tw-items-center tw-justify-center tw-w-10 tw-h-10 tw-text-2xl tw-font-bold tw-transition-all tw-rounded-full tw-outline-none tw-cursor-pointer focus:tw-outline-none hover:tw-bg-zinc-100 focus:tw-bg-zinc-100"
-        @click="navigationStore.setCategoryFilter(null)"
-      >
-        <FontAwesomeIcon icon="arrow-left" class="tw-text-zinc-800" size="xs" />
-      </button>
-    </div>
-
-    <FilterCompo
-      :id="categoryIdFilter"
-      key="Filter"
-      :filters-values="categoryIdFilter ? filters[categoryIdFilter] : []"
-      @activate-filter="$emit('activateFilter', $event)"
-    />
-  </component>
-
-  <div v-else-if="isRootMenu" class="tw-flex tw-flex-col tw-space-y-4">
+  <div v-if="isRootMenu" class="tw-flex tw-flex-col tw-space-y-4">
     <component :is="dynamicComponent" v-if="hasSlot">
       <slot />
     </component>
@@ -180,7 +157,7 @@ function onClickUnselectAll(): void {
           class="tw-flex-1 tw-pointer-events-auto"
           @menu-group-click="navigationStore.navigateTo($event)"
           @category-click="menuStore.toggleSelectedCategoryId($event)"
-          @filter-click="navigationStore.setCategoryFilter($event)"
+          @activate-filter="$emit('activateFilter', $event)"
         />
       </component>
     </template>
@@ -261,7 +238,7 @@ function onClickUnselectAll(): void {
         class="tw-flex-1 tw-pointer-events-auto tw-h-full"
         @menu-group-click="navigationStore.navigateTo($event)"
         @category-click="menuStore.toggleSelectedCategoryId($event)"
-        @filter-click="navigationStore.setCategoryFilter"
+        @activate-filter="$emit('activateFilter', $event)"
       />
     </component>
   </div>

@@ -69,6 +69,7 @@ export default defineI18nLocale(() => {
       filter: 'Filtro',
       filterTitle: 'El filtro solo se aplicará a las categorías seleccionadas',
       editFilters: 'Editar filtros',
+      resetFilters: 'Limpiar',
       categories: 'Categorías',
       cities: 'Comunas',
       pois: 'Puntos de interés',
@@ -160,6 +161,7 @@ export default defineI18nLocale(() => {
     },
     listFilter: {
       label: 'Busca o añade un valor',
+      noData: 'No se encontraron elementos',
     },
     fields: {
       contrib: {

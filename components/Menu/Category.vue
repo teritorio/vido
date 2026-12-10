@@ -4,12 +4,9 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import Item from '~/components/Menu/Item.vue'
 import type { ApiMenuItem } from '~/types/api/menu'
 import type { MenuCategory } from '~/types/local/menu'
-import type { FilterValues } from '~/utils/types-filters'
-import { filterValuesIsSet } from '~/utils/types-filters'
 
 const props = defineProps<{
   category: MenuCategory
-  filters?: FilterValues
   selected: boolean
   size: FontAwesomeIconProps['size']
   displayModeDefault: 'compact' | 'large'
@@ -17,16 +14,10 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'click', category_id: ApiMenuItem['id']): true
-  (e: 'filterClick', category_id: ApiMenuItem['id']): true
 }>()
 
-const { t } = useI18n()
 const { $tracking } = useNuxtApp()
 const { colorFill, colorText } = useContrastedColors(props.category.category.color_fill)
-
-const isFiltered = computed((): boolean | undefined => {
-  return props.filters && filterValuesIsSet(props.filters)
-})
 
 const menuItemProps = computed(() => {
   return {
@@ -50,16 +41,6 @@ function onClick() {
   })
 
   emit('click', props.category.id)
-}
-
-function onFilterClick() {
-  $tracking({
-    type: 'category_event',
-    event: 'filter',
-    categoryId: props.category.id,
-    title: props.category.category.name.fr || '',
-  })
-  emit('filterClick', props.category.id)
 }
 </script>
 
@@ -98,35 +79,5 @@ function onFilterClick() {
         :size="size"
       />
     </template>
-
-    <template #more>
-      <button
-        v-if="
-          Object.keys((category.category && category.category.filters) || [])
-            .length > 0 && selected
-        "
-        type="button"
-        class="tw-w-full tw-h-12 sm:tw-h-8 tw-text-left tw-rounded-lg tw-outline-none focus:tw-outline-none hover:tw-bg-zinc-100" :class="[
-          isFiltered && 'tw-text-emerald-500',
-          !isFiltered && 'tw-text-zinc-500',
-        ]"
-        @click="onFilterClick"
-      >
-        <FontAwesomeIcon icon="filter" size="sm" class="tw-ml-16" />
-        {{
-          isFiltered ? t('headerMenu.editFilters') : t('headerMenu.filter')
-        }}
-      </button>
-    </template>
   </Item>
 </template>
-
-<style scoped>
-button:not(.selected):hover svg[data-icon='check-circle'] {
-  @apply tw-ring-zinc-100;
-}
-
-button.selected:hover svg[data-icon='check-circle'] {
-  @apply tw-ring-white;
-}
-</style>
