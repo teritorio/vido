@@ -290,7 +290,16 @@ onMounted(() => {
     })
   }
   catch (e) {
+    // Narrow to known external errors — do NOT remove message checks.
+    // These guards target specific error strings from external sources
+    // (browser extensions, crawlers, missing WebGL) to avoid masking
+    // Vido's own bugs during MapLibre initialization.
     if (e instanceof Error && e.message.includes('WebGL'))
+      return
+    // "log is not defined" is injected by browser extensions (e.g., Tampermonkey)
+    // or headless crawlers that patch canvas.getContext — not a Vido bug.
+    // See: https://github.com/nickytonline/example-sentry-issues/issues/4
+    if (e instanceof ReferenceError && e.message.includes('log is not defined'))
       return
     throw e
   }
