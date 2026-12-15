@@ -298,7 +298,7 @@ onMounted(() => {
       return
     // "log is not defined" is injected by browser extensions (e.g., Tampermonkey)
     // or headless crawlers that patch canvas.getContext — not a Vido bug.
-    // See: https://github.com/nickytonline/example-sentry-issues/issues/4
+    // Sentry ref: VIDO-1EN
     if (e instanceof ReferenceError && e.message.includes('log is not defined'))
       return
     throw e
