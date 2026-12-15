@@ -34,7 +34,11 @@ const { data, error, status } = await useAsyncData('parallel', async () => {
     $fetch<Settings>(`${apiEndpoint.value}/settings.json`),
     $fetch<ApiMenuCollection>(`${apiEndpoint.value}/menu.json`),
     $fetch<PropertyTranslations>(`${apiEndpoint.value}/attribute_translations/fr.json`),
-    $fetch<Article[]>(`${apiEndpoint.value}/articles.json`),
+    // Graceful degradation: articles are optional, don't crash SSR if the endpoint fails
+    $fetch<Article[]>(`${apiEndpoint.value}/articles.json`).catch((e) => {
+      console.warn(`[vido] articles.json fetch failed, rendering without articles: ${e}`)
+      return []
+    }),
   ])
 
   menuStore.fetchConfig(menu)
