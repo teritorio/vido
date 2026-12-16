@@ -50,7 +50,7 @@ function resetFilters() {
   <div class="tw-border-l-2 tw-border-zinc-300 tw-pl-3 tw-mb-2">
     <div
       class="tw-flex tw-items-center tw-justify-between tw-py-1 tw-cursor-pointer tw-text-sm"
-      :class="isFiltered ? 'tw-text-emerald-500' : 'tw-text-zinc-400'"
+      :class="isFiltered ? 'tw-text-emerald-700' : 'tw-text-zinc-600'"
       @click="expandedPanels = isOpen ? [] : ['filters']"
     >
       <div class="tw-flex tw-items-center tw-gap-1.5">
@@ -69,7 +69,7 @@ function resetFilters() {
         role="button"
         tabindex="0"
         :title="t('headerMenu.resetFilters')"
-        class="tw-text-xs tw-text-zinc-400 hover:tw-text-zinc-600 tw-flex tw-items-center tw-gap-1 tw-px-1"
+        class="tw-text-xs tw-text-zinc-500 hover:tw-text-zinc-700 tw-flex tw-items-center tw-gap-1 tw-px-1"
         @click.stop="resetFilters"
         @keydown.enter.stop="resetFilters"
         @keydown.space.stop.prevent="resetFilters"

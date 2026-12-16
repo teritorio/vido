@@ -72,11 +72,11 @@ function resetAllFilters() {
 
 <template>
   <VExpansionPanels v-model="expandedPanels" multiple rounded="lg" class="tw-mb-3">
-    <VExpansionPanel value="filters" rounded="lg" class="global-filters-panel tw-border tw-border-zinc-200 tw-bg-zinc-50">
-      <VExpansionPanelTitle
-        hide-actions
-        class="tw-px-3 tw-min-h-10 tw-text-base"
-        :class="isFiltered ? 'tw-text-emerald-500' : 'tw-text-zinc-500'"
+    <VExpansionPanel value="filters" rounded="lg" elevation="0" class="global-filters-panel tw-bg-zinc-100">
+      <div
+        class="tw-flex tw-items-center tw-justify-between tw-px-3 tw-min-h-10 tw-text-base tw-cursor-pointer"
+        :class="isFiltered ? 'tw-text-emerald-700' : 'tw-text-zinc-700'"
+        @click="expandedPanels = isOpen ? [] : ['filters']"
       >
         <div class="tw-flex tw-items-center tw-flex-1">
           <FontAwesomeIcon
@@ -108,7 +108,7 @@ function resetAllFilters() {
           <FontAwesomeIcon icon="times" class="tw-mr-1.5" />
           {{ t('headerMenu.resetFilters') }}
         </div>
-      </VExpansionPanelTitle>
+      </div>
       <VDivider />
       <VExpansionPanelText>
         <template v-for="entry in filtersMap" :key="`collapsible-${entry.id}`">
