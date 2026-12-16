@@ -69,6 +69,7 @@ export default defineI18nLocale(() => {
       unselectAll: 'Tout désélectionner',
       filter: 'Filtrer',
       filterTitle: 'Le filtre s\'appliquera uniquement aux catégories sélectionnées',
+      filterNoCategorySelected: 'Sélectionnez une ou des catégories pour voir le filtre en action',
       editFilters: 'Modifier les filtres',
       resetFilters: 'Effacer',
       categories: 'Catégories',

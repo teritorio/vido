@@ -96,7 +96,7 @@ function resetAllFilters() {
             inline
             class="tw-ml-2"
           />
-          <VTooltip v-if="!hasSelectedCategories" :text="t('headerMenu.filterTitle')" location="bottom">
+          <VTooltip v-if="!hasSelectedCategories" :text="t('headerMenu.filterNoCategorySelected')" location="bottom">
             <template #activator="{ props: tooltipProps }">
               <FontAwesomeIcon
                 v-bind="tooltipProps"
