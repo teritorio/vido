@@ -41,6 +41,8 @@ const isFiltered = computed(() => {
   return props.filtersMap.some(entry => filterValuesIsSet(entry.filtersValues))
 })
 
+const hasSelectedCategories = computed(() => menuStore.selectedCategoryIds.length > 0)
+
 const activeFilterCount = computed(() => {
   return props.filtersMap.reduce((total, entry) => total + countActiveFilters(entry.filtersValues), 0)
 })
@@ -94,6 +96,15 @@ function resetAllFilters() {
             inline
             class="tw-ml-2"
           />
+          <VTooltip v-if="!hasSelectedCategories" :text="t('headerMenu.filterTitle')" location="bottom">
+            <template #activator="{ props: tooltipProps }">
+              <FontAwesomeIcon
+                v-bind="tooltipProps"
+                icon="triangle-exclamation"
+                class="tw-ml-2 tw-text-amber-500"
+              />
+            </template>
+          </VTooltip>
         </div>
         <div
           v-if="isFiltered"

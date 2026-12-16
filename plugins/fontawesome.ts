@@ -60,6 +60,7 @@ import {
   faStar,
   faTimes,
   faTrash,
+  faTriangleExclamation,
   faWalking,
   faCircle as fasCircle,
 } from '@fortawesome/free-solid-svg-icons'
@@ -130,6 +131,7 @@ library.add(
   faEnvelope,
   faMessage,
   faPenToSquare,
+  faTriangleExclamation,
   faWalking,
 )
 
