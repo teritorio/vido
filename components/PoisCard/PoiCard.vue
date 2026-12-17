@@ -40,10 +40,7 @@ const logoColor = computed(() => hasImage.value ? '#AAA' : props.poi.properties.
   <div
     :id="`PoiCard-${poi.properties.metadata.id}`"
     class="poiDescription tw-z-10 tw-flex tw-flex-col tw-w-full md:tw-max-w-xl tw-mx-0 tw-shadow-md tw-pointer-events-auto md:tw-flex-row md:tw-w-auto md:tw-mx-auto md:tw-rounded-xl tw-bg-white"
-    :class="[
-      !fullHeight && 'tw-overflow-y-auto',
-      fullHeight && 'poiDescription--full-height',
-    ]"
+    :class="fullHeight ? 'poiDescription--full-height' : 'tw-overflow-y-auto'"
   >
     <UIButton
       v-show="canClose"

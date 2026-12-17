@@ -23,6 +23,7 @@ const favoriteStore = useFavoriteStore()
 </script>
 
 <template>
+  <!-- fullHeight is intentionally not forwarded to PoiCardLight — that component has no height constraints -->
   <div v-if="isCardLight" class="pois-deck">
     <component
       :is="PoiCardLight"
