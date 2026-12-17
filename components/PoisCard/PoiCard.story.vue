@@ -17,6 +17,10 @@ const props = {
   Default: {
     ...defaultProps,
   },
+  FullHeight: {
+    ...defaultProps,
+    fullHeight: true,
+  },
 }
 </script>
 

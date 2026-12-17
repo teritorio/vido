@@ -5,10 +5,13 @@ import PoiCardLight from '~/components/PoisCard/PoiCardLight.vue'
 import { favoriteStore as useFavoriteStore } from '~/stores/favorite'
 import type { PoiUnion } from '~/types/local/poi-deps'
 
-defineProps<{
-  pois: PoiUnion[]
+withDefaults(defineProps<{
+  fullHeight?: boolean
   isCardLight: boolean
-}>()
+  pois: PoiUnion[]
+}>(), {
+  fullHeight: false,
+})
 
 const emit = defineEmits<{
   (e: 'exploreClick', poi: Poi): void
@@ -20,6 +23,7 @@ const favoriteStore = useFavoriteStore()
 </script>
 
 <template>
+  <!-- fullHeight is intentionally not forwarded to PoiCardLight — that component has no height constraints -->
   <div v-if="isCardLight" class="pois-deck">
     <component
       :is="PoiCardLight"
@@ -35,6 +39,7 @@ const favoriteStore = useFavoriteStore()
       v-for="item in pois"
       :key="item.properties.metadata.id"
       :can-close="false"
+      :full-height="fullHeight"
       :poi="item as Poi"
       class="tw-grow-1 poi-deck"
       :class="[
