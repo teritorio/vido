@@ -96,15 +96,6 @@ function resetAllFilters() {
             inline
             class="tw-ml-2"
           />
-          <VTooltip v-if="!hasSelectedCategories" :text="t('headerMenu.filterNoCategorySelected')" location="bottom">
-            <template #activator="{ props: tooltipProps }">
-              <FontAwesomeIcon
-                v-bind="tooltipProps"
-                icon="triangle-exclamation"
-                class="tw-ml-2 tw-text-amber-500"
-              />
-            </template>
-          </VTooltip>
         </div>
         <div
           v-if="isFiltered"
@@ -122,6 +113,15 @@ function resetAllFilters() {
       </div>
       <VDivider />
       <VExpansionPanelText>
+        <VAlert
+          v-if="!hasSelectedCategories"
+          type="warning"
+          variant="tonal"
+          density="compact"
+          class="tw-mb-3"
+        >
+          {{ t('headerMenu.filterNoCategorySelected') }}
+        </VAlert>
         <template v-for="entry in filtersMap" :key="`collapsible-${entry.id}`">
           <FilterCompo
             :id="entry.id"
