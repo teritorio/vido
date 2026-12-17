@@ -7,10 +7,12 @@ import type { Poi } from '~/types/local/poi'
 
 const props = withDefaults(defineProps<{
   canClose?: boolean
+  fullHeight?: boolean
   poi: Poi
   showImage?: boolean
 }>(), {
   canClose: true,
+  fullHeight: false,
   showImage: true,
 })
 
@@ -37,7 +39,11 @@ const logoColor = computed(() => hasImage.value ? '#AAA' : props.poi.properties.
 <template>
   <div
     :id="`PoiCard-${poi.properties.metadata.id}`"
-    class="poiDescription tw-z-10 tw-flex tw-flex-col tw-w-full md:tw-max-w-xl tw-mx-0 tw-overflow-y-auto tw-shadow-md tw-pointer-events-auto md:tw-flex-row md:tw-w-auto md:tw-mx-auto md:tw-rounded-xl tw-bg-white"
+    class="poiDescription tw-z-10 tw-flex tw-flex-col tw-w-full md:tw-max-w-xl tw-mx-0 tw-shadow-md tw-pointer-events-auto md:tw-flex-row md:tw-w-auto md:tw-mx-auto md:tw-rounded-xl tw-bg-white"
+    :class="[
+      !fullHeight && 'tw-overflow-y-auto',
+      fullHeight && 'poiDescription--full-height',
+    ]"
   >
     <UIButton
       v-show="canClose"
@@ -70,7 +76,10 @@ const logoColor = computed(() => hasImage.value ? '#AAA' : props.poi.properties.
 
     <PoiCardContent
       :poi="poi"
-      class="tw-px-4 tw-py-5 tw-flex tw-flex-col md:tw-overflow-y-auto tw-flex-grow md:tw-max-h-full tw-box-border tw-w-full md:tw-h-80 md:tw-w-96"
+      class="tw-px-4 tw-py-5 tw-flex tw-flex-col tw-flex-grow md:tw-max-h-full tw-box-border tw-w-full md:tw-w-96"
+      :class="[
+        !fullHeight && 'md:tw-overflow-y-auto md:tw-h-80',
+      ]"
       @explore-click="emit('exploreClick', $event)"
       @favorite-click="emit('favoriteClick', $event)"
       @zoom-click="emit('zoomClick', $event)"
@@ -86,6 +95,10 @@ const logoColor = computed(() => hasImage.value ? '#AAA' : props.poi.properties.
 @media (width >= 768px) {
   .poiDescription {
     max-height: 320px;
+  }
+
+  .poiDescription--full-height {
+    max-height: none;
   }
 }
 
