@@ -10,6 +10,7 @@ defineProps<{
   <button
     v-if="!href"
     :aria-label="label"
+    :title="label"
     type="button"
     class="icon-button"
   >
@@ -18,6 +19,7 @@ defineProps<{
   <NuxtLink
     v-else-if="!href.startsWith('http://') && !href.startsWith('https://')"
     :aria-label="label"
+    :title="label"
     :to="href"
     :target="target"
     class="icon-button"
@@ -27,6 +29,7 @@ defineProps<{
   <a
     v-else
     :aria-label="label"
+    :title="label"
     :href="href"
     :target="target"
     class="icon-button"
