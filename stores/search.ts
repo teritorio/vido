@@ -1,6 +1,7 @@
 import { defineStore, storeToRefs } from 'pinia'
 import { debounce } from 'lodash'
 import copy from 'fast-copy'
+import { FILTER_PARAM_KEY, serializeFilters } from '~/composables/useUrlFilters'
 import { menuStore as useMenuStore } from '~/stores/menu'
 import type { MenuItem } from '~/types/local/menu'
 import { getPoiById } from '~/lib/apiPois'
@@ -14,7 +15,8 @@ export const useSearchStore = defineStore('search', () => {
   const { $tracking } = useNuxtApp()
   const apiEndpoint = useState<string>('api-endpoint')
   const menuStore = useMenuStore()
-  const { filters, apiMenuCategory } = storeToRefs(menuStore)
+  const { filters, globalFilters, apiMenuCategory } = storeToRefs(menuStore)
+  const router = useRouter()
   const { center } = storeToRefs(useMapStore())
   const firstVisitCookie = useCookie('first-visit', { default: () => true })
   const projectSlug = useState<string>('project')
@@ -171,6 +173,8 @@ export const useSearchStore = defineStore('search', () => {
 
       if (filter?.properties) {
         const newFilter = filter.properties
+        let hasFilterApplied = false
+
         if (newFilter.filter_property) {
           const newFilters = copy(filters.value[newFilter.id])
           const filter = newFilters.find(
@@ -197,10 +201,31 @@ export const useSearchStore = defineStore('search', () => {
               categoryId: newFilter.id,
               filterValues: newFilters,
             })
+            hasFilterApplied = true
           }
         }
 
-        menuStore.addSelectedCategoryIds([newFilter.id])
+        // Navigate directly to the category URL with the filter param included.
+        // This avoids a race condition where the selectedCategoryIds watcher
+        // in Home.vue would navigate before the filter sync watcher runs.
+        // The route params watcher in index.vue will update selectedCategoryIds
+        // in the store when the navigation completes.
+        const currentQuery = router.currentRoute.value.query
+        const newQuery = { ...currentQuery }
+
+        if (hasFilterApplied) {
+          // Serialize filters after applying them to get the updated filter state
+          const serialized = serializeFilters(filters.value, globalFilters.value)
+          if (serialized) {
+            newQuery[FILTER_PARAM_KEY] = serialized
+          }
+        }
+
+        router.push({
+          path: `/${newFilter.id}/`,
+          query: newQuery,
+          hash: router.currentRoute.value.hash,
+        })
 
         reset()
       }
