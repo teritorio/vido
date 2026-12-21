@@ -17,6 +17,7 @@ import SearchInput from '~/components/Search/SearchInput.vue'
 import CookiesConsent from '~/components/UI/CookiesConsent.vue'
 import Logo from '~/components/UI/Logo.vue'
 import { getPois } from '~/lib/apiPois'
+import { FILTER_PARAM_KEY, serializeFilters } from '~/composables/useUrlFilters'
 import type { Poi } from '~/types/local/poi'
 import { getBBox } from '~/lib/bbox'
 import { favoriteStore as useFavoriteStore } from '~/stores/favorite'
@@ -43,7 +44,7 @@ const apiEndpoint = useState<string>('api-endpoint')
 const mapStore = useMapStore()
 const { isModeFavorites, isModeExplorer, isModeExplorerOrFavorites, mode, selectedFeature, teritorioCluster, isDepsView } = storeToRefs(mapStore)
 const menuStore = useMenuStore()
-const { apiMenuCategory, features, selectedCategoryIds, selectedCategories } = storeToRefs(menuStore)
+const { apiMenuCategory, features, selectedCategoryIds, selectedCategories, filters, globalFilters } = storeToRefs(menuStore)
 const favoriteStore = useFavoriteStore()
 const { favoritesIds, favoriteAddresses, favoriteFeatures, favoriteCount } = storeToRefs(favoriteStore)
 const { favoritesModeEnabled, theme, siteName, logoUrl, mainUrl, settings } = storeToRefs(useSiteStore())
@@ -371,11 +372,21 @@ function routerPushUrl(hashUpdate: { [key: string]: string | null } = {}) {
   if (hashUpdate)
     hash = setHashParts(hash, hashUpdate)
 
+  // Derive the filter query param from the store state rather than from the
+  // current route URL. This ensures that when a category is deselected (and
+  // its filters have been reset in the store), the outgoing navigation does
+  // not carry stale filter values that have not yet been flushed to the URL.
+  const { [FILTER_PARAM_KEY]: _staleFilter, ...otherQuery } = router.currentRoute.value.query
+  const serialized = serializeFilters(filters.value, globalFilters.value)
+  const query = serialized
+    ? { ...otherQuery, [FILTER_PARAM_KEY]: serialized }
+    : otherQuery
+
   router.push({
     path: mode.value !== Mode.BROWSER
       ? '/'
       : (categoryIds ? `/${categoryIds}/` : '/') + (id ? `${id}` : ''),
-    query: router.currentRoute.value.query,
+    query,
     hash,
   })
 }
