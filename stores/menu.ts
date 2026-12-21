@@ -194,17 +194,20 @@ export const menuStore = defineStore('menu', () => {
   }
 
   function delSelectedCategoryIds(ids: ApiMenuCategory['id'][]) {
+    ids.forEach(id => resetCategoryFilters(id))
     selectedCategoryIds.value = selectedCategoryIds.value.filter(
       categoryId => !ids.includes(categoryId),
     )
   }
 
   function clearSelectedCategoryIds() {
+    selectedCategoryIds.value.forEach(id => resetCategoryFilters(id))
     selectedCategoryIds.value = []
   }
 
   function toggleSelectedCategoryId(categoryId: ApiMenuCategory['id']) {
     if (selectedCategoryIds.value.includes(categoryId)) {
+      resetCategoryFilters(categoryId)
       selectedCategoryIds.value = selectedCategoryIds.value.filter(
         id => id !== categoryId,
       )
