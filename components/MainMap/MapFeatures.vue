@@ -271,8 +271,13 @@ async function updateSelectedFeature(feature?: PoiUnion): Promise<void> {
           }
           else {
             const dep = data.value.find(f => f.properties.metadata.id === id)
-            if (dep && !poiDepsCompo.isWaypoint(dep))
-              mapStore.setSelectedFeature(dep as Poi)
+            if (dep && !poiDepsCompo.isWaypoint(dep)) {
+              // If the dep has its own sub-deps, drill down into them
+              if (data.value.length > 1)
+                poiDepsCompo.processPoiDeps(data.value, id, selectedCategoryIds.value)
+              else
+                mapStore.setSelectedFeature(dep as Poi)
+            }
           }
 
           const poi = data.value.find(f => f.properties.metadata.id === id)
