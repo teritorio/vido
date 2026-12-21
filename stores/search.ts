@@ -1,6 +1,7 @@
 import { defineStore, storeToRefs } from 'pinia'
 import { debounce } from 'lodash'
 import copy from 'fast-copy'
+import { FILTER_PARAM_KEY, serializeFilters } from '~/composables/useUrlFilters'
 import { menuStore as useMenuStore } from '~/stores/menu'
 import type { MenuItem } from '~/types/local/menu'
 import { getPoiById } from '~/lib/apiPois'
@@ -14,7 +15,8 @@ export const useSearchStore = defineStore('search', () => {
   const { $tracking } = useNuxtApp()
   const apiEndpoint = useState<string>('api-endpoint')
   const menuStore = useMenuStore()
-  const { filters, apiMenuCategory } = storeToRefs(menuStore)
+  const { filters, globalFilters, apiMenuCategory } = storeToRefs(menuStore)
+  const router = useRouter()
   const { center } = storeToRefs(useMapStore())
   const firstVisitCookie = useCookie('first-visit', { default: () => true })
   const projectSlug = useState<string>('project')
@@ -171,36 +173,53 @@ export const useSearchStore = defineStore('search', () => {
 
       if (filter?.properties) {
         const newFilter = filter.properties
+        const newQuery = { ...router.currentRoute.value.query }
+
         if (newFilter.filter_property) {
-          const newFilters = copy(filters.value[newFilter.id])
-          const filter = newFilters.find(
+          // Build the updated filter state without touching the store.
+          // Calling applyFilters() here would trigger the syncToUrl() watcher
+          // which would push /?f=... (current path + filter) and race against
+          // the navigation below, causing the category path to be lost.
+          // Instead we serialize the filter manually and let restoreFromUrl()
+          // apply it after navigation resolves.
+          const newFilters = copy(filters.value[newFilter.id] ?? [])
+          const matchedFilter = newFilters.find(
             (filter: FilterValue) =>
               (filter.type === 'boolean'
               || filter.type === 'multiselection'
               || filter.type === 'checkboxes_list')
               && filter.def.property.join('.') === newFilter.filter_property,
           )
-          if (filter) {
-            switch (filter?.type) {
+          if (matchedFilter) {
+            switch (matchedFilter.type) {
               case 'boolean':
                 if (newFilter.filter_value === true)
-                  filter.filterValue = newFilter.filter_value
-
+                  matchedFilter.filterValue = newFilter.filter_value
                 break
               case 'multiselection':
               case 'checkboxes_list':
-                filter.filterValues = [newFilter.filter_value as string]
+                matchedFilter.filterValues = [newFilter.filter_value as string]
                 break
             }
 
-            menuStore.applyFilters({
-              categoryId: newFilter.id,
-              filterValues: newFilters,
-            })
+            // Serialize from the local copy — does not update filters.value,
+            // so syncToUrl() will not fire and race with this navigation.
+            const updatedFilters = { ...filters.value, [newFilter.id]: newFilters }
+            const serialized = serializeFilters(updatedFilters, globalFilters.value)
+            if (serialized)
+              newQuery[FILTER_PARAM_KEY] = serialized
           }
         }
 
-        menuStore.addSelectedCategoryIds([newFilter.id])
+        // Single navigation that sets the category in the path and the filter
+        // in the query in one go. The p1 route watcher in index.vue will call
+        // setSelectedCategoryIds(), and restoreFromUrl() will apply the filter
+        // from the URL — no store mutation before navigation needed.
+        router.push({
+          path: `/${newFilter.id}/`,
+          query: newQuery,
+          hash: router.currentRoute.value.hash,
+        })
 
         reset()
       }

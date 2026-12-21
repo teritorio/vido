@@ -20,6 +20,7 @@ function onFocus(state: boolean) {
 <template>
   <VTextField
     v-model="searchText"
+    data-testid="search-input"
     :placeholder="$t('headerMenu.searchHint')"
     :persistent-clear="true"
     :bg-color="device.smallScreen ? '#FFFFFF' : '#F4F4F5'"

@@ -29,7 +29,7 @@ import { filterValueFactory, isSet } from '~/utils/types-filters'
  * Values containing ~, |, or , are percent-encoded.
  */
 
-const PARAM_KEY = 'f'
+export const FILTER_PARAM_KEY = 'f'
 const SEGMENT_SEPARATOR = '|'
 const PART_SEPARATOR = '~'
 const VALUE_SEPARATOR = ','
@@ -91,7 +91,12 @@ function serializeFilterValue(filter: FilterValue): string | null {
   }
 }
 
-function serializeFilters(
+/**
+ * Serialize filter state to URL query param format.
+ * Exported for use by other modules that need to build URLs with filters
+ * (e.g., search store navigating to a category with a filter).
+ */
+export function serializeFilters(
   filters: Record<number, FilterValues>,
   globalFilters: Record<number, FilterValues>,
 ): string {
@@ -267,7 +272,7 @@ export function useUrlFilters() {
    */
   function syncToUrl() {
     const serialized = serializeFilters(filters.value, globalFilters.value)
-    const currentF = (route.query[PARAM_KEY] as string | undefined) ?? ''
+    const currentF = (route.query[FILTER_PARAM_KEY] as string | undefined) ?? ''
 
     // Skip if nothing changed — prevents infinite loop with the route watcher
     if (serialized === currentF)
@@ -275,10 +280,10 @@ export function useUrlFilters() {
 
     const newQuery = { ...route.query }
     if (serialized) {
-      newQuery[PARAM_KEY] = serialized
+      newQuery[FILTER_PARAM_KEY] = serialized
     }
     else {
-      delete newQuery[PARAM_KEY]
+      delete newQuery[FILTER_PARAM_KEY]
     }
 
     // Push only when adding filters for the first time so Back returns to the
@@ -325,7 +330,7 @@ export function useUrlFilters() {
    * Should be called after menuItems are loaded
    */
   function restoreFromUrl() {
-    const param = route.query[PARAM_KEY]
+    const param = route.query[FILTER_PARAM_KEY]
     if (!param || typeof param !== 'string')
       return
 
@@ -424,7 +429,7 @@ export function useUrlFilters() {
    */
   function getCanonicalUrl(baseUrl: string): string {
     const url = new URL(baseUrl)
-    const paramsToStrip = ['f', 'clipingPolygonSlug', 'boundary', 'showEmbeddedUi', 'menuItemIds']
+    const paramsToStrip = [FILTER_PARAM_KEY, 'clipingPolygonSlug', 'boundary', 'showEmbeddedUi', 'menuItemIds']
     for (const param of paramsToStrip) {
       url.searchParams.delete(param)
     }
@@ -445,7 +450,7 @@ export function useUrlFilters() {
     )
 
     watch(
-      () => route.query[PARAM_KEY],
+      () => route.query[FILTER_PARAM_KEY],
       (newF) => {
         if (newF) {
           restoreFromUrl()
