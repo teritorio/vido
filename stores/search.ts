@@ -176,7 +176,7 @@ export const useSearchStore = defineStore('search', () => {
         let hasFilterApplied = false
 
         if (newFilter.filter_property) {
-          const newFilters = copy(filters.value[newFilter.id])
+          const newFilters = copy(filters.value[newFilter.id] ?? [])
           const filter = newFilters.find(
             (filter: FilterValue) =>
               (filter.type === 'boolean'
