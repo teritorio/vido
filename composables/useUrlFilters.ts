@@ -429,7 +429,7 @@ export function useUrlFilters() {
    */
   function getCanonicalUrl(baseUrl: string): string {
     const url = new URL(baseUrl)
-    const paramsToStrip = ['f', 'clipingPolygonSlug', 'boundary', 'showEmbeddedUi', 'menuItemIds']
+    const paramsToStrip = [FILTER_PARAM_KEY, 'clipingPolygonSlug', 'boundary', 'showEmbeddedUi', 'menuItemIds']
     for (const param of paramsToStrip) {
       url.searchParams.delete(param)
     }
