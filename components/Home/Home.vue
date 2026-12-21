@@ -376,7 +376,9 @@ function routerPushUrl(hashUpdate: { [key: string]: string | null } = {}) {
   // current route URL. This ensures that when a category is deselected (and
   // its filters have been reset in the store), the outgoing navigation does
   // not carry stale filter values that have not yet been flushed to the URL.
-  const { [FILTER_PARAM_KEY]: _staleFilter, ...otherQuery } = router.currentRoute.value.query
+  const otherQuery = Object.fromEntries(
+    Object.entries(router.currentRoute.value.query).filter(([k]) => k !== FILTER_PARAM_KEY),
+  )
   const serialized = serializeFilters(filters.value, globalFilters.value)
   const query = serialized
     ? { ...otherQuery, [FILTER_PARAM_KEY]: serialized }

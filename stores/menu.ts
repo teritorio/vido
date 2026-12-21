@@ -183,6 +183,8 @@ export const menuStore = defineStore('menu', () => {
   })
 
   function setSelectedCategoryIds(ids: ApiMenuCategory['id'][]) {
+    const removedIds = selectedCategoryIds.value.filter(id => !ids.includes(id))
+    removedIds.forEach(id => resetCategoryFilters(id))
     selectedCategoryIds.value = ids
   }
 

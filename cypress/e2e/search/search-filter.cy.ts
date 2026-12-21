@@ -60,7 +60,7 @@ describe('search filter URL persistence', () => {
     cy.visit('/')
 
     // Type in search input to trigger search
-    cy.get('.v-text-field input').type('easy')
+    cy.get('[data-testid="search-input"]').type('easy')
 
     // Wait for search results
     cy.wait('@searchMenuItems')
