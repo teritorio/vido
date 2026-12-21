@@ -193,8 +193,11 @@ export const useSearchStore = defineStore('search', () => {
           if (matchedFilter) {
             switch (matchedFilter.type) {
               case 'boolean':
-                if (newFilter.filter_value === true)
-                  matchedFilter.filterValue = newFilter.filter_value
+                // Treat undefined as true: elasa omits filter_value for boolean
+                // filters (see teritorio/elasa#46). A menu_item linked to a boolean
+                // filter always implies true.
+                if (newFilter.filter_value !== false)
+                  matchedFilter.filterValue = true
                 break
               case 'multiselection':
               case 'checkboxes_list':
